@@ -604,7 +604,9 @@ function renderKlassementButtons() {
         const label = p.naamKort || p.naam || 'Reeks';
         btn.textContent = label;
         // Active state indien huidige poule
-        if (p.guid === window.clubData.pouleId) btn.classList.add('active');
+        const actief = p.guid === window.clubData.pouleId;
+        btn.classList.toggle('active', actief);
+        btn.setAttribute('aria-pressed', String(actief));
         btn.addEventListener('click', () => {
             show_div('klassement');
             getReeksKlassement(p.guid);
