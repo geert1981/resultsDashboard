@@ -31,9 +31,11 @@ Voor elk punt hieronder volgt eerst een verkenning met minstens twee concrete vo
 - [x] **015 — Licht en donker thema.** Voeg een zichtbare schakelaar toe, volg zonder opgeslagen keuze de systeeminstelling en bewaar een handmatige voorkeur in de browser. Controleer leesbaarheid van clubbalk, kalenders, scorebanner en iCal-dialoog op breed en smal scherm, en verifieer dat de keuze na herladen behouden blijft.
 - [x] **016 — Clubkleuren en ploegbalk verfijnen.** Behoud herkenbare clubkleuren in beide thema's. Maak de ploegkeuze een brede horizontale balk met actieve ploeg, bruikbare scrollknoppen en zichtbaarheid op gsm. Verbeter ruimtegebruik, menu en tabelbreedte op breed en smal scherm. Controleer club- en ploegwissels en alle acht kleurvarianten.
 
+- [x] **021 — Themaknop en ophaaltijd beter plaatsen.** Varianten getoond; gekozen: de themaknop als pictogram aan het einde van de clubbalk en de ophaaltijd als gedempte regel onder de sectietitel. Controleer beide thema's, breed en smal scherm, en dat de knop op gsm niet meescrollt met de clubbalk.
+
 ## Review van results.js
 
 - [ ] **017 — iCal-kopieerknop zonder Clipboard API.** Controleer of `navigator.clipboard.writeText` beschikbaar is voordat de knop die aanroept. Laat de fallback ook werken wanneer de API ontbreekt. Test kopiëren met en zonder Clipboard API.
 - [ ] **018 — Ledenfilter na gegevenswissel.** Pas een ingevulde filter opnieuw toe wanneer ledengegevens worden geladen, of maak de filter zichtbaar leeg bij een clubwissel. Test dat de getoonde rijen steeds overeenkomen met de filtertekst.
-- [ ] **019 — Google Maps API-sleutel beperken.** Controleer in Google Cloud de API- en herkomstbeperkingen van de sleutel die in `web/scripts/results.js` staat. Beperk of vervang de sleutel waar nodig en controleer daarna dat de sporthalkaart nog laadt. Leg geen sleutelwaarden vast in documentatie of tests.
+- [ ] **019 — Google Maps API-sleutel beperken.** De sleutel staat niet meer in de broncode: de backend leest `GOOGLE_MAPS_API_KEY` en levert hem via `/api/config`. Stel de variabele in op de server, beperk de sleutel in Google Cloud tot de Maps Embed API en de privé-URL, en controleer daarna dat de sporthalkaart nog laadt. Leg geen sleutelwaarden vast in documentatie of tests.
 - [ ] **020 — Wedstrijdtijden robuust sorteren.** Ondersteun bij het vergelijken van begintijden zowel `20.30` als `20:30`, of bevestig en valideer de ene bronnotatie. Test meerdere wedstrijden op dezelfde dag in beide notaties.

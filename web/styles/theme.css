@@ -2,16 +2,12 @@
     color-scheme: light;
 }
 
-.theme-controls {
-    display: flex;
-    justify-content: flex-end;
-    padding: 6px 12px;
-    background: #f2f2f2;
-}
-
 .theme-toggle {
-    min-height: 44px;
-    padding: 8px 14px;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-right: clamp(12px, 2vw, 28px);
+    padding: 0;
     border: 1px solid #8a9ca8;
     border-radius: 8px;
     background: #fff;
@@ -69,7 +65,6 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="dark"] body,
-html[data-theme="dark"] .theme-controls,
 html[data-theme="dark"] .grid_container,
 html[data-theme="dark"] .grid_banner {
     background: var(--theme-page);
@@ -223,11 +218,6 @@ html[data-theme="dark"] .socialbar button:hover {
     background: #365266;
 }
 
-@media (max-width: 768px) {
-    .theme-controls {
-        padding: 6px 10px;
-    }
-}
 
 /* Shared layout and color tokens. Club accents are set by data-club-style. */
 :root {
@@ -535,5 +525,51 @@ html[data-theme="dark"] #team_buttons_content button[aria-pressed="true"] {
     .grid_kalender_club tbody tr {
         background: var(--theme-surface);
         border-color: var(--theme-border);
+    }
+}
+
+/* Clubbalk met themaknop en ophaaltijd onder de sectietitel. */
+.club_bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--theme-surface);
+    border-bottom: 1px solid var(--theme-border);
+}
+
+.club_bar .grid_clubs_buttons {
+    flex: 1;
+    min-width: 0;
+    border-bottom: 0;
+}
+
+.kalender_header,
+.klassement_header {
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 6px;
+}
+
+.kalender_header > [role="status"],
+.klassement_header > [role="status"] {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--theme-muted);
+    font-size: .85rem;
+    font-weight: 400;
+}
+
+.kalender_header > [role="status"]:empty,
+.klassement_header > [role="status"]:empty {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .theme-toggle {
+        margin-right: 8px;
     }
 }

@@ -11,8 +11,11 @@
         document.documentElement.style.colorScheme = theme;
         const button = document.getElementById('theme-toggle');
         if (button) {
-            button.textContent = theme === 'dark' ? 'Thema: donker' : 'Thema: licht';
-            button.setAttribute('aria-pressed', String(theme === 'dark'));
+            const dark = theme === 'dark';
+            button.setAttribute('aria-pressed', String(dark));
+            button.title = dark ? 'Licht thema inschakelen' : 'Donker thema inschakelen';
+            const icon = button.querySelector('i');
+            if (icon) icon.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
         }
     }
     applyTheme(preference || (systemTheme?.matches ? 'dark' : 'light'));

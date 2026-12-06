@@ -1715,7 +1715,7 @@ async function getAndStoreTeamWedstrijden(teamId) {
         const { wedstrijden, opgehaaldOp } = result;
         if (!isCurrent()) return;
         renderWedstrijden(wedstrijden.sort(compare_dates_times), 'kalender_team');
-        const time = new Date(opgehaaldOp).toLocaleTimeString('nl-BE', {timeZone: 'Europe/Brussels'});
+        const time = new Date(opgehaaldOp).toLocaleTimeString('nl-BE', {timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit'});
         status.textContent = staleNotice(result) || `Opgehaald om ${time}.`;
     } catch {
         if (isCurrent()) status.textContent = 'De ploegkalender kon niet worden geladen.';
