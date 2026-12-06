@@ -36,6 +36,6 @@ Voor elk punt hieronder volgt eerst een verkenning met minstens twee concrete vo
 ## Review van results.js
 
 - [ ] **017 — iCal-kopieerknop zonder Clipboard API.** Controleer of `navigator.clipboard.writeText` beschikbaar is voordat de knop die aanroept. Laat de fallback ook werken wanneer de API ontbreekt. Test kopiëren met en zonder Clipboard API.
-- [ ] **018 — Ledenfilter na gegevenswissel.** Pas een ingevulde filter opnieuw toe wanneer ledengegevens worden geladen, of maak de filter zichtbaar leeg bij een clubwissel. Test dat de getoonde rijen steeds overeenkomen met de filtertekst.
+- [x] **018 — Ledenfilter na gegevenswissel.** Een ingevulde filter wordt opnieuw toegepast zodra ledengegevens zijn geladen; meldingsrijen zoals "Leden laden…" blijven zichtbaar. Met fictieve leden in de browser getest: filter bij club A, wissel naar club B, alleen overeenkomende rijen zichtbaar; lege filter en filter zonder treffer gecontroleerd.
 - [ ] **019 — Google Maps API-sleutel beperken.** De sleutel staat niet meer in de broncode: de backend leest `GOOGLE_MAPS_API_KEY` en levert hem via `/api/config`. Stel de variabele in op de server, beperk de sleutel in Google Cloud tot de Maps Embed API en de privé-URL, en controleer daarna dat de sporthalkaart nog laadt. Leg geen sleutelwaarden vast in documentatie of tests.
 - [ ] **020 — Wedstrijdtijden robuust sorteren.** Ondersteun bij het vergelijken van begintijden zowel `20.30` als `20:30`, of bevestig en valideer de ene bronnotatie. Test meerdere wedstrijden op dezelfde dag in beide notaties.

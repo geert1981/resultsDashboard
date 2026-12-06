@@ -1966,6 +1966,7 @@ function renderClubLeden(data){
             row.insertCell().textContent = member[field] ?? '';
         }
     }
+    filter_table_leden();
     console.groupEnd();
 }
 function displayedResult(value) {
@@ -2599,33 +2600,17 @@ function filter_uniek_op_eigenschap(array, eigenschap) {
 // =======================================================================================================================================
 function filter_table_leden() {
     const input = document.getElementById("filter_input");
-    if (!input) return;
-    
-    const filter = input.value.toUpperCase();
-    const table = DOM_ELEMENTS.ledenTable;
-    if (!table) return;
-    
-    const tbody = table.querySelector("tbody");
-    if (!tbody) return;
-    
-    const tr = tbody.getElementsByTagName("tr");
-
-    for (let i = 0; i < tr.length; i++) {
-        const tds = tr[i].getElementsByTagName("td");
-        let found = false;
-        
-        for (let j = 0; j < tds.length; j++) {
-            const td = tds[j];
-            if (td) {
-                const txtValue = td.textContent || td.innerText;
-                if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                    found = true;
-                    break;
-                }
-            }
+    const tbody = DOM_ELEMENTS.ledenTable?.tBodies?.[0];
+    if (!input || !tbody) return;
+    const filter = input.value.trim().toLocaleUpperCase('nl-BE');
+    for (const row of tbody.rows) {
+        const cells = [...row.cells];
+        if (cells.length === 1 && cells[0].colSpan > 1) {
+            row.style.display = '';
+            continue;
         }
-        
-        tr[i].style.display = found ? "" : "none";
+        const found = !filter || cells.some(cell => cell.textContent.toLocaleUpperCase('nl-BE').includes(filter));
+        row.style.display = found ? '' : 'none';
     }
 }
 
