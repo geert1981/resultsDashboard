@@ -1,0 +1,175 @@
+.container_banner {
+    display: grid;
+    grid-template-columns: 36px 36px minmax(0, 1fr) 36px;
+    align-items: stretch;
+    width: 100%;
+    font-size: 13px;
+}
+
+#scoreboard_banner {
+    min-width: 0;
+}
+
+.lint_banner {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-behavior: smooth;
+}
+
+.lint_list_banner {
+    flex: 0 0 220px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    outline-offset: -3px;
+}
+
+.lint_list_banner:focus-visible {
+    outline: 3px solid #006fb4;
+}
+
+.games_banner {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: 6px;
+    background: #f2f2f2;
+    color: #000;
+}
+
+.lint_list_banner:hover .games_banner,
+.lint_list_banner:focus-visible .games_banner {
+    background: #e3edf3;
+}
+
+.game_row_1 {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 11px;
+}
+
+.reeks {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    flex: 0 0 auto;
+}
+
+.game_row_2 {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.game_row_2 .h_team,
+.game_row_2 .a_team {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 3px 5px;
+    border: 1px solid #cecece;
+    border-radius: 5px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.game_row_2 .logo {
+    display: flex;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+}
+
+.game_row_2 .logo img {
+    max-width: 24px;
+    max-height: 24px;
+    object-fit: contain;
+}
+
+.game_row_2 .team {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #006fb4;
+    overflow-wrap: anywhere;
+}
+
+.game_row_2 .score {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.game_row_3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding: 5px 4px 0;
+    font-size: 11px;
+}
+
+.no-games-message {
+    padding: 10px;
+}
+
+.button_left_banner,
+.button_right_banner {
+    display: flex;
+    background: #f2f2f2;
+}
+
+.scroll_left_banner,
+.scroll_right_banner {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    background: #f2f2f2;
+    color: #000;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.scroll_left_banner:hover,
+.scroll_right_banner:hover {
+    background: #555;
+    color: #fff;
+}
+
+.buttons_prev_next_banner {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    background: #555;
+}
+
+.buttons_prev_next_banner button {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    color: #000;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.buttons_prev_next_banner button:hover {
+    background: #555;
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .container_banner {
+        grid-template-columns: 36px 32px minmax(0, 1fr) 32px;
+    }
+
+    .lint_list_banner {
+        flex-basis: min(220px, calc(100vw - 120px));
+    }
+}

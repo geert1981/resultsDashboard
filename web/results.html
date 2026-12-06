@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="scripts/theme.js"></script>
+        <link rel="stylesheet" href="styles/grids.css">
+        <link rel="stylesheet" href="styles/home.css">
+        <link rel="stylesheet" href="styles/banner.css">
+        <link rel="stylesheet" href="styles/font_style.css">
+        <link rel="stylesheet" href="styles/socials.css">
+        <link rel="stylesheet" href="styles/theme.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> <!-- https://fontawesome.com/ -->
+        <title>Results Dashboard</title>
+        <link rel="icon" href="data:,">
+    </head>
+    <body>
+        <header>
+            <div class="theme-controls"><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Thema: licht</button></div>
+            <div id="banner_status" role="status"></div>
+            <div class="grid_banner">
+                <div class="container_banner" id="result_kalender_banner">
+                    <div class="buttons_prev_next_banner">
+                        <div class="div_previous_button"><button class="previous_button" onclick="show_previous_week()" aria-label="Vorige week">&#9668;</button></div>
+                        <div class="div_refresh_button"><button class="refresh_button" onclick="show_current_week()" aria-label="Huidige week">&#10227;</button></div>
+                        <div class="div_next_button"><button class="next_button" onclick="show_next_week()" aria-label="Volgende week">&#9658;</button></div>
+                    </div>
+
+                    <div class="button_left_banner">
+                        <button class="scroll_left_banner" aria-label="Scorebanner naar links">&#9668;</button>
+                    </div>
+
+                    <div id="scoreboard_banner">
+                        <div class="lint_banner"></div>
+                    </div>
+
+                    <div class="button_right_banner">
+                        <button class="scroll_right_banner" aria-label="Scorebanner naar rechts">&#9658;</button>
+                    </div>
+                </div>
+            </div>
+             <nav class="grid_clubs_buttons" aria-label="Clubs">
+                <button class="club_link" type="button" data-club-id="BVBL1106" aria-pressed="true">Leopoldsburg</button>
+                <button class="club_link" type="button" data-club-id="BVBL1156" aria-pressed="false">Lommel</button>
+                <button class="club_link" type="button" data-club-id="BVBL1465" aria-pressed="false">Limburg United</button>
+                <button class="club_link" type="button" data-club-id="BVBL1267" aria-pressed="false">Stevoort</button>
+                <button class="club_link" type="button" data-club-id="BVBL1294" aria-pressed="false">Tongeren</button>
+                <button class="club_link" type="button" data-club-id="BVBL1081" aria-pressed="false">Zolder</button>
+                <button class="club_link" type="button" data-club-id="BVBL1130" aria-pressed="false">Zonhoven</button>
+                <button class="club_link" type="button" data-club-id="BVBL1027" aria-pressed="false">KSTBB</button>
+                <button class="club_link" type="button" data-club-id="BVBL1146" aria-pressed="false">Peer</button>
+                <button class="club_link" type="button" data-club-id="BVBL1419" aria-pressed="false">Houthalen</button>
+                <button class="club_link" type="button" data-club-id="BVBL1176" aria-pressed="false">Lummen</button>
+                <button class="club_link" type="button" data-club-id="BVBL1217" aria-pressed="false">Hades</button>
+                <button class="club_link" type="button" data-club-id="BVBL1087" aria-pressed="false">Hasselt</button>
+                <button class="club_link" type="button" data-club-id="BVBL1455" aria-pressed="false">Bree</button>
+                <button class="club_link" type="button" data-club-id="BVBL1255" aria-pressed="false">Aarschot</button>
+                <button class="club_link" type="button" data-club-id="BVBL1126" aria-pressed="false">Mol</button>
+                <button class="club_link" type="button" data-club-id="BVBL1169" aria-pressed="false">Pelt</button>
+                <button class="club_link" type="button" data-club-id="BVBL1195" aria-pressed="false">Guco</button>
+                <button class="club_link" type="button" data-club-id="BVBL1104" aria-pressed="false">Optima</button>
+                <button class="club_link" type="button" data-club-id="BVBL1092" aria-pressed="false">Malle</button>
+                <button class="club_link" type="button" data-club-id="BVBL1076" aria-pressed="false">Beringen</button>
+                <button class="club_link" type="button" data-club-id="BVBL1225" aria-pressed="false">Dessel</button>
+                <button class="club_link" type="button" data-club-id="BVBL1125" aria-pressed="false">Leuven Bears</button>
+            </nav>
+        </header>
+
+        <main>
+           <div class="grid_container">
+                <div class="grid_club_details" id="result_club_details">
+                    <div class="regel_logo_naam">
+                        <div class="team_logo" id="team_logo"></div>
+                        <div class="clubnaam" id="clubnaam"></div>
+                    </div>
+                    <div id="stamnummer_site"></div>
+                    <div id="adres"></div>
+                    <div id="secretaris"></div>
+                        <div id="club_status" role="status"></div>
+                </div>
+                <aside class="grid_team_buttons" id="team_buttons" aria-label="Ploegen">
+                    <h2 class="team_bar_title">Ploegen</h2>
+                    <button class="team_scroll_previous" type="button" aria-label="Vorige ploegen" onclick="scroll_team_buttons(-1)">&#9668;</button>
+                    <div class="team_buttons_container" id="team_buttons_content"></div>
+                    <button class="team_scroll_next" type="button" aria-label="Volgende ploegen" onclick="scroll_team_buttons(1)">&#9658;</button>
+                </aside>
+
+                
+                <div class="grid_all_divs">
+                    <nav class="grid_menu_buttons" aria-label="Weergaven">
+                        <button class="knop_klassement" data-view="klassement" aria-pressed="false" onclick="show_div('klassement')"><span>Klassement</span></button>
+                        <button class="knop_kalender" data-view="kalender_team" aria-pressed="false" onclick="show_div('kalender_team')"><span>Kalender</span></button>
+                        <button class="knop_reeks" data-view="kalender_reeks" aria-pressed="false" onclick="show_div('kalender_reeks')"><span>Reeks: deze week</span></button>
+                        <button class="knop_club" data-view="kalender_club" aria-pressed="false" onclick="show_div('kalender_club')"><span>Club: deze week</span></button>
+                        <button class="knop_leden" data-view="leden" aria-pressed="false" onclick="getAndStoreClubLeden(window.selected_bvbl); show_div('leden')"><span>Leden</span></button>
+                        <button class="knop_bestuur" data-view="bestuur" aria-pressed="false" onclick="showClubBestuur(window.selected_bvbl); show_div('bestuur')"><span>Bestuur</span></button>
+                        <button class="knop_sporthal" data-view="sporthal" aria-pressed="false" onclick="showClubAccommodaties(window.selected_bvbl); show_div('sporthal')"><span>Sporthal</span></button>
+                    </nav>
+                    <div class="grid_kalender_reeks" id="kalender_reeks" style="display:none;">
+                        <div class="kalender_header">
+                            <h3 id="title_kalender_reeks"></h3>
+                        <div id="kalender_reeks_status" role="status"></div>
+                            <button onclick="stats_reeks()" aria-label="Reeksstatistieken openen"><img alt="" src="pics/stats.png"></button>
+                        </div>
+                        <div class="buttons_date_range">
+                            <div class="buttons_prev_next">
+                                <button class="previous_button" onclick="show_previous_week()" aria-label="Vorige week">&#9668;</button>
+                                <button class="refresh_button" onclick="show_current_week()" aria-label="Huidige week">&#10227;</button>
+                                <button class="next_button" onclick="show_next_week()" aria-label="Volgende week">&#9658;</button>
+                            </div>
+                            <div id="date_range_kalender_reeks"></div>
+                        </div>
+                        
+                        <div class="table_container">
+                            <div class="title_reeks"></div>
+                            <table>
+                            <caption class="sr-only">Wedstrijden in de geselecteerde reeks</caption>
+                                <thead><tr><th>Datum</th><th>Tijd</th><th>Home Team</th><th>Uitslag</th><th>Away team</th><th class="mobile-optional-column">Accomodatie</th><th class="mobile-optional-column">Reeks</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="grid_kalender_team" id="kalender_team" style="display:none;">
+                        <div class="kalender_header">
+                            <h3 id="title_kalender_team"></h3>
+                            <span id="kalender_team_status" role="status"></span>
+                            <button onclick="ical()" aria-label="Ploegkalender toevoegen aan agenda"><img src="pics/agenda.png" alt=""></button>
+                            <button onclick="stats_team()" aria-label="Ploegstatistieken openen"><img src="pics/stats.png" alt=""></button>
+                        </div>
+                        <table>
+                            <caption class="sr-only">Wedstrijden van de geselecteerde ploeg</caption>
+                            <thead><tr><th>Datum</th><th>Tijd</th><th>Home Team</th><th>Uitslag</th><th>Away team</th><th class="mobile-optional-column">Accomodatie</th><th class="mobile-optional-column">Reeks</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="grid_kalender_club" id="kalender_club" style="display:none;">
+                        <div class="kalender_header">
+                            <h3 id="title_kalender_club"></h3>
+                        <div id="kalender_club_status" role="status"></div>
+                            <button onclick="stats_club()" aria-label="Clubstatistieken openen"><img src="pics/stats.png" alt=""></button>
+                        </div>
+                        <div class="buttons_prev_next">
+                            <button class="previous_button" onclick="show_previous_week()" aria-label="Vorige week">&#9668;</button>
+                            <button class="refresh_button" onclick="show_current_week()" aria-label="Huidige week">&#10227;</button>
+                            <button class="next_button" onclick="show_next_week()" aria-label="Volgende week">&#9658;</button>  
+                        </div>
+                        <div id="date_range_kalender_club"></div>
+
+                        <div class="table_container">
+                            <table>
+                            <caption class="sr-only">Wedstrijden van de geselecteerde club</caption>
+                                <thead><tr><th>Datum</th><th>Tijd</th><th>Home Team</th><th>Uitslag</th><th>Away team</th><th class="mobile-optional-column">Accomodatie</th><th class="mobile-optional-column">Reeks</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="grid_reeks" id="klassement"style="display:block;">
+                        <div class="klassement_header">
+                            <h3 id="title_klassement"></h3>
+                        <div id="klassement_status" role="status"></div>
+                            <button onclick="ical()" aria-label="Ploegkalender toevoegen aan agenda"><img src="pics/agenda.png" alt=""></button>
+                            <button onclick="stats_team()" aria-label="Ploegstatistieken openen"><img alt="" src="pics/stats.png"></button>
+                        </div>
+                        <div class="klassement_buttons" id="klassement_buttons"></div>
+                        <div class="title_reeks" id="title_reeks"></div>
+                        <table>
+                            <caption class="sr-only">Klassement van de geselecteerde reeks</caption>
+                            <thead><tr><th>#</th><th>Team</th><th>M</th><th>W</th><th>L</th><th>F</th><th>Ptn</th><th>For</th><th>Agt</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="grid_leden" id="leden" style="display:none;">
+                        <h3 id="title_leden">Leden</h3>
+                        <div id="leden_status" role="status"></div>
+                        <input type="text" id="filter_input" placeholder="Filteren op ..." oninput="filter_table_leden()">
+                        <div class="table_leden_container">
+                            <table id="table_leden">
+                            <caption class="sr-only">Leden van de geselecteerde club</caption>
+                                <thead><tr><th>Lidnr</th><th>Naam</th><th>Voornaam</th><th>Cat</th><th>Geb datum</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="grid_bestuur" id="bestuur" style="display:none;"> <!-- DISPLAY NONE OR BLOCK -->
+                        <div class="bestuur_content"> <!-- DISPLAY FLEX -->
+                            <div class="voorzitter_bestuur">
+                                <div id="voorzitter_title"></div>
+                                <div id="voorzitter_naam"></div>
+                                <div id="voorzitter_tel"></div>
+                                <div id="voorzitter_gsm"></div>
+                                <div id="voorzitter_email"></div>
+                            </div>
+                            <div class="secretaris_bestuur">
+                                <div id="secretaris_title"></div>
+                                <div id="secretaris_naam"></div>
+                                <div id="secretaris_tel"></div>
+                                <div id="secretaris_gsm"></div>
+                                <div id="secretaris_email"></div>
+                            </div>
+                            <div class="penningmeester_bestuur">
+                                <div id="penningmeester_title"></div>
+                                <div id="penningmeester_naam"></div>
+                                <div id="penningmeester_tel"></div>
+                                <div id="penningmeester_gsm"></div>
+                                <div id="penningmeester_email"></div>
+                            </div>
+                            <div class="ondervoorzitter_bestuur">
+                                <div id="ondervoorzitter_title"></div>
+                                <div id="ondervoorzitter_naam"></div>
+                                <div id="ondervoorzitter_tel"></div>
+                                <div id="ondervoorzitter_gsm"></div>
+                                <div id="ondervoorzitter_email"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid_sporthal" id="sporthal" style="display:none;"> <!-- DISPLAY NONE OR BLOCK -->
+                        <div class="sporthal_content"> <!-- DISPLAY FLEX -->
+                            <div class="sporthal_club">
+                                <div id="sporthallen_buttons"></div>
+                                <div id="sporthal_naam"></div>
+                                <iframe class="google_maps" id="google_maps_frame" title="Kaart van de geselecteerde sporthal" frameborder="0" style="border:0" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="grid_footer">
+                        <div class="socials">
+                            Follow us:
+                            <!-- https://fontawesome.com -->
+                            <button class="youtube" onclick="youtube()" aria-label="Open Youtube"><i class="fa-brands fa-youtube"></i></button> <!-- https://www.youtube.com/@basketbalvlaanderen -->
+                            <button class="instagram" onclick="instagram()" aria-label="Open Instagram"><i class="fa-brands fa-instagram"></i></button> <!-- https://www.instagram.com/basketbalvlaanderen/ -->
+                            <button class="linkedin" onclick="linkedin()" aria-label="Open Linkedin"><i class="fa-brands fa-linkedin"></i></button> <!-- https://be.linkedin.com/company/basketbal-vlaanderen -->
+                            <button class="facebook" onclick="facebook()" aria-label="Open Facebook"><i class="fa-brands fa-facebook"></i></button> <!-- https://www.facebook.com/basketbalvlaanderenvzw/ -->
+                            <button class="x_twitter" onclick="x_twitter()" aria-label="Open X"><i class="fa-brands fa-x-twitter"></i></button> <!-- https://twitter.com/BasketbalVlaand/status/439483647046205440 -->
+                            <button class="tiktok" onclick="tiktok()" aria-label="Open Tiktok"><i class="fa-brands fa-tiktok"></i></button>
+                            <!-- VLAAMSE BASKETBAL COACHES https://www.facebook.com/groups/vlaamsebasketbalcoaches/ -->
+                        </div>
+                        <div class="copyright"> <p id="Current_year_text"></p></div>
+                    </footer>
+                </div>
+                <aside class="socialbar" aria-label="Sociale links">
+                    <ul class="socialbar_links">
+                        <!-- https://icons8.com/ -->
+                        <li><button class="youtube" onclick="youtube()" aria-label="Open Youtube"><img src="pics/youtube.png" alt=""></button></li>
+                        <li><button class="instagram" onclick="instagram()" aria-label="Open Instagram"><img src="pics/instagram.png" alt=""></button></li>
+                        <li><button class="linkedin" onclick="linkedin()" aria-label="Open Linkedin"><img src="pics/linkedin.png" alt=""></button></li>
+                        <li><button class="facebook" onclick="facebook()" aria-label="Open Facebook"><img src="pics/facebook.png" alt=""></button></li>
+                        <li><button class="x_twitter" onclick="x_twitter()" aria-label="Open X"><img src="pics/x_twitter.png" alt=""></button></li>
+                        <li><button class="tiktok" onclick="tiktok()" aria-label="Open Tiktok"><img src="pics/tiktok.png" alt=""></button></li>
+                        <li><button class="stats" onclick="stats()" aria-label="Open basketbalstatistieken"><img src="pics/basketball_stats.png" alt=""></button></li>
+                    </ul>
+                </aside>
+            </div>
+        </main> 
+        <script src="scripts/results.js"></script>
+        
+
+    </body>
+</html>

@@ -1,0 +1,539 @@
+:root {
+    color-scheme: light;
+}
+
+.theme-controls {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 12px;
+    background: #f2f2f2;
+}
+
+.theme-toggle {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #8a9ca8;
+    border-radius: 8px;
+    background: #fff;
+    color: #172633;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid #006fb4;
+    outline-offset: 2px;
+}
+
+.ical-popup {
+    background: #fff;
+    color: #172633;
+    border: 1px solid #c8d3da;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+
+.ical-popup input {
+    border: 1px solid #aebdc6;
+    background: #fff;
+    color: #172633;
+}
+
+.ical-popup .ical-copy,
+.ical-popup .ical-close {
+    border: 0;
+    font: inherit;
+}
+
+.ical-popup .ical-copy {
+    background: #006fa8;
+    color: #fff;
+}
+
+.ical-popup .ical-close {
+    background: #e7edf1;
+    color: #172633;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --theme-page: #101820;
+    --theme-surface: #1c2a35;
+    --theme-raised: #263745;
+    --theme-border: #496070;
+    --theme-text: #eef4f7;
+    --theme-muted: #b8cbd5;
+    --theme-link: #91d4ff;
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .theme-controls,
+html[data-theme="dark"] .grid_container,
+html[data-theme="dark"] .grid_banner {
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(h1, h2, h3, h4, h5, h6, h9) {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.grid_clubs_buttons, .grid_menu_buttons, .grid_team_buttons, .grid_reeks, .grid_kalender_team, .grid_kalender_reeks, .grid_kalender_club, .grid_leden, .grid_bestuur, .grid_sporthal) {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.grid_banner, .grid_clubs_buttons) {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .grid_footer {
+    background: #243542;
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .grid_clubs_buttons .club_link,
+html[data-theme="dark"] .grid_menu_buttons button,
+html[data-theme="dark"] #team_buttons button,
+html[data-theme="dark"] #sporthallen_buttons button,
+html[data-theme="dark"] .kalender_header button,
+html[data-theme="dark"] .klassement_header button,
+html[data-theme="dark"] .klassement_buttons button,
+html[data-theme="dark"] .buttons_prev_next button {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .grid_clubs_buttons .club_link[aria-pressed="true"] {
+    background: #176f9f;
+    color: #fff;
+}
+
+html[data-theme="dark"] .grid_clubs_buttons .club_link:hover,
+html[data-theme="dark"] .grid_menu_buttons button:hover,
+html[data-theme="dark"] #team_buttons button:hover,
+html[data-theme="dark"] #sporthallen_buttons button:hover {
+    background: #365266;
+    color: #fff;
+}
+
+html[data-theme="dark"] .theme-toggle:focus-visible,
+html[data-theme="dark"] .grid_clubs_buttons .club_link:focus-visible,
+html[data-theme="dark"] #team_buttons button:focus-visible,
+html[data-theme="dark"] .lint_list_banner:focus-visible {
+    outline-color: var(--theme-link);
+}
+
+html[data-theme="dark"] table th {
+    background: #304657;
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] table tr:nth-child(even) {
+    background: #253745;
+}
+
+html[data-theme="dark"] table td a {
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] .grid_kalender_team tbody tr,
+html[data-theme="dark"] .grid_kalender_reeks tbody tr,
+html[data-theme="dark"] .grid_kalender_club tbody tr {
+    background: var(--theme-raised);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .grid_kalender_team tbody td:nth-child(5),
+html[data-theme="dark"] .grid_kalender_reeks tbody td:nth-child(5),
+html[data-theme="dark"] .grid_kalender_club tbody td:nth-child(5),
+html[data-theme="dark"] .mobile-match-details dt {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .mobile-match-details summary {
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] .games_banner,
+html[data-theme="dark"] .button_left_banner,
+html[data-theme="dark"] .button_right_banner,
+html[data-theme="dark"] .scroll_left_banner,
+html[data-theme="dark"] .scroll_right_banner {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .lint_list_banner:hover .games_banner,
+html[data-theme="dark"] .lint_list_banner:focus-visible .games_banner {
+    background: #2e4657;
+}
+
+html[data-theme="dark"] .game_row_2 .h_team,
+html[data-theme="dark"] .game_row_2 .a_team {
+    background: var(--theme-raised);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .game_row_2 .team {
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] .buttons_prev_next_banner,
+html[data-theme="dark"] .buttons_prev_next_banner button {
+    background: #263745;
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .scroll_left_banner:hover,
+html[data-theme="dark"] .scroll_right_banner:hover,
+html[data-theme="dark"] .buttons_prev_next_banner button:hover {
+    background: #365266;
+    color: #fff;
+}
+
+html[data-theme="dark"] #filter_input,
+html[data-theme="dark"] .ical-popup input {
+    background: #14232d;
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .ical-popup {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .ical-popup .ical-close {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .ical-popup .ical-copy {
+    background: #176f9f;
+    color: #fff;
+}
+
+html[data-theme="dark"] .socialbar button:hover {
+    background: #365266;
+}
+
+@media (max-width: 768px) {
+    .theme-controls {
+        padding: 6px 10px;
+    }
+}
+
+/* Shared layout and color tokens. Club accents are set by data-club-style. */
+:root {
+    --theme-page: #f3f6f8;
+    --theme-surface: #fff;
+    --theme-raised: #f2f6f9;
+    --theme-border: #d7e1e8;
+    --theme-text: #172a38;
+    --theme-muted: #526675;
+    --theme-link: #075f93;
+    --theme-selected: #dceffc;
+    --theme-selected-text: #0c4569;
+    --theme-shadow: 0 5px 18px rgba(20, 42, 56, .09);
+}
+
+html[data-theme="dark"] {
+    --theme-selected: #235675;
+    --theme-selected-text: #fff;
+    --theme-shadow: 0 7px 22px rgba(0, 0, 0, .22);
+}
+
+html, body {
+    background: var(--theme-page);
+}
+
+body, button, input, table, :is(h1, h2, h3, h4, h5, h6) {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+    color: var(--theme-text);
+    line-height: 1.45;
+}
+
+.grid_container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1800px;
+    margin-inline: auto;
+    padding: clamp(14px, 2.4vw, 36px);
+    gap: 14px;
+    background: var(--theme-page);
+}
+
+.grid_all_divs {
+    min-width: 0;
+}
+
+.grid_club_details,
+.grid_team_buttons,
+.grid_menu_buttons,
+.grid_reeks,
+.grid_kalender_team,
+.grid_kalender_reeks,
+.grid_kalender_club,
+.grid_leden,
+.grid_bestuur,
+.grid_sporthal,
+.grid_footer {
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    border-radius: 14px;
+    box-shadow: var(--theme-shadow);
+}
+
+.grid_club_details {
+    padding: clamp(20px, 2.3vw, 32px);
+}
+
+#result_club_details {
+    --club-start: #3a6179;
+    --club-end: #142c3c;
+    background: linear-gradient(110deg, var(--club-start), var(--club-end));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .16);
+}
+
+#result_club_details[data-club-style="green"] { --club-start: #1d7d30; --club-end: #0a3027; }
+#result_club_details[data-club-style="darkblue"] { --club-start: #24508f; --club-end: #101f43; }
+#result_club_details[data-club-style="red"] { --club-start: #a42d37; --club-end: #31151e; }
+#result_club_details[data-club-style="stevoort"] { --club-start: #1b7037; --club-end: #0e3024; }
+#result_club_details[data-club-style="gray"] { --club-start: #58616c; --club-end: #242d38; }
+#result_club_details[data-club-style="blue"] { --club-start: #2464b1; --club-end: #102b52; }
+#result_club_details[data-club-style="lightblue"] { --club-start: #347b9e; --club-end: #173c57; }
+#result_club_details[data-club-style="yellow"] { --club-start: #85610d; --club-end: #392b10; }
+
+html[data-theme="dark"] #result_club_details[data-club-style="green"] { --club-start: #205e39; --club-end: #102a2b; }
+html[data-theme="dark"] #result_club_details[data-club-style="darkblue"] { --club-start: #274c82; --club-end: #111d39; }
+html[data-theme="dark"] #result_club_details[data-club-style="red"] { --club-start: #832d38; --club-end: #2a1824; }
+html[data-theme="dark"] #result_club_details[data-club-style="stevoort"] { --club-start: #225d38; --club-end: #122a29; }
+html[data-theme="dark"] #result_club_details[data-club-style="gray"] { --club-start: #4a5663; --club-end: #1c2833; }
+html[data-theme="dark"] #result_club_details[data-club-style="blue"] { --club-start: #295a94; --club-end: #112640; }
+html[data-theme="dark"] #result_club_details[data-club-style="lightblue"] { --club-start: #2c6484; --club-end: #132f43; }
+html[data-theme="dark"] #result_club_details[data-club-style="yellow"] { --club-start: #6f5819; --club-end: #292514; }
+
+.regel_logo_naam {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    line-height: 1.15;
+}
+
+.team_logo {
+    float: none;
+}
+
+#team_logo img {
+    height: 48px;
+    padding: 3px;
+    border-radius: 6px;
+}
+
+#clubnaam {
+    padding-left: 0;
+    font-size: clamp(27px, 3vw, 45px);
+    font-weight: 700;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+#stamnummer_site, #adres, #secretaris {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.grid_team_buttons {
+    padding: 12px 14px 14px;
+    background: var(--theme-surface);
+}
+
+.team_bar_title {
+    color: var(--theme-text);
+}
+
+.team_scroll_previous,
+.team_scroll_next,
+#team_buttons_content button {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+#team_buttons_content button[aria-pressed="true"] {
+    background: var(--theme-selected);
+    color: var(--theme-selected-text);
+    border-color: var(--theme-link);
+}
+
+.grid_clubs_buttons {
+    padding: 10px clamp(12px, 2vw, 28px);
+    gap: 6px;
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+.grid_clubs_buttons .club_link {
+    min-width: 0;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--theme-text);
+    font-weight: 600;
+}
+
+.grid_clubs_buttons .club_link[aria-pressed="true"] {
+    background: var(--theme-selected);
+    border-color: var(--theme-link);
+    color: var(--theme-selected-text);
+}
+
+.grid_menu_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px 12px;
+    background: var(--theme-surface);
+}
+
+.grid_menu_buttons button[data-view] {
+    min-height: 40px;
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    font-weight: 600;
+}
+
+.grid_menu_buttons button[data-view][aria-pressed="true"] {
+    background: var(--theme-selected);
+    border-color: var(--theme-link);
+    color: var(--theme-selected-text);
+}
+
+.grid_all_divs > :not(:last-child) {
+    margin-bottom: 12px;
+}
+
+:is(.grid_reeks, .grid_kalender_team, .grid_kalender_reeks, .grid_kalender_club, .grid_leden, .grid_bestuur, .grid_sporthal) {
+    padding: clamp(16px, 2vw, 24px);
+    background: var(--theme-surface);
+}
+
+:is(.grid_kalender_team, .grid_kalender_reeks, .grid_kalender_club, .grid_reeks, .grid_leden) table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--theme-border);
+    font-size: 13px;
+}
+
+table th {
+    background: #e8eef3;
+    color: var(--theme-text);
+    text-align: left;
+}
+
+table tr:nth-child(even) {
+    background: #f5f8fa;
+}
+
+:is(.grid_kalender_team, .grid_kalender_reeks, .grid_kalender_club) td:nth-child(4) {
+    font-weight: 700;
+    text-align: center;
+}
+
+html[data-theme="dark"] .grid_menu_buttons button[data-view][aria-pressed="true"],
+html[data-theme="dark"] #team_buttons_content button[aria-pressed="true"],
+html[data-theme="dark"] .grid_clubs_buttons .club_link[aria-pressed="true"] {
+    background: var(--theme-selected);
+    border-color: var(--theme-link);
+    color: var(--theme-selected-text);
+}
+
+html[data-theme="dark"] .team_scroll_previous,
+html[data-theme="dark"] .team_scroll_next,
+html[data-theme="dark"] #team_buttons_content button {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] #team_buttons_content button[aria-pressed="true"] {
+    background: var(--theme-selected);
+    border-color: var(--theme-link);
+    color: var(--theme-selected-text);
+}
+
+@media (max-width: 768px) {
+    .grid_container {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .grid_club_details,
+    .grid_team_buttons,
+    .grid_menu_buttons,
+    .grid_reeks,
+    .grid_kalender_team,
+    .grid_kalender_reeks,
+    .grid_kalender_club,
+    .grid_leden,
+    .grid_bestuur,
+    .grid_sporthal,
+    .grid_footer {
+        margin: 0;
+        border-radius: 12px;
+    }
+
+    .grid_team_buttons {
+        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        gap: 5px;
+        padding: 10px;
+    }
+
+    .team_scroll_previous,
+    .team_scroll_next {
+        width: 40px;
+    }
+
+    #team_buttons_content button {
+        max-width: min(230px, 64vw);
+    }
+
+    .grid_menu_buttons {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .grid_kalender_team tbody td,
+    .grid_kalender_reeks tbody td,
+    .grid_kalender_club tbody td {
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .grid_kalender_team tbody tr,
+    .grid_kalender_reeks tbody tr,
+    .grid_kalender_club tbody tr {
+        background: var(--theme-surface);
+        border-color: var(--theme-border);
+    }
+}

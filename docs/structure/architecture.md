@@ -1,0 +1,78 @@
+# Architectuur van Results Dashboard
+
+## Doel en status
+
+Results Dashboard is een persoonlijk basketbaldashboard voor wedstrijden, uitslagen, klassementen en clubinformatie. Deze ontwerpkeuze geldt voor de eerste versie. De bestaande browserapp wordt ontwikkeld op Windows en krijgt een eigen Python-backend op de Ubuntu-thuisserver. De eigenaar gebruikt het dashboard vanaf laptop of gsm via Tailscale. De vaste frontend en de lokale API voor clubs, ploegen, leden, kalenders en klassementen zijn beschikbaar. Start vanuit de projectmap met `python -m app.server` (Ubuntu: `python3 -m app.server`) en open `http://127.0.0.1:8764/`. De service draait op de Ubuntu-server als zelfstandige systemd-gebruikersservice.
+
+## Hosting naast trainingDashboard
+
+Beide toepassingen delen de Ubuntu-host en Tailscale Serve. Elke toepassing heeft een eigen projectmap, Python-omgeving, proces en systemd-service. Een update, herstart of herstel van Results Dashboard kan zo onafhankelijk van trainingDashboard gebeuren.
+
+| Toepassing | HTTPS via Tailscale Serve | Lokaal proces op Ubuntu | systemd-unit |
+|---|---|---|---|
+| trainingDashboard (bestaande opzet volgens de projectdocumentatie) | 443 | `127.0.0.1:8765` | `trainingdashboard.service` |
+| resultsDashboard (HTTPS actief) | 8764 | `127.0.0.1:8764` | `resultsdashboard.service` (gebruiker) |
+
+De ingestelde URL is `https://ubuntu-server.<tailnet>.ts.net:8764/`. Een eigen HTTPS-poort geeft beide toepassingen hun eigen hoofdpagina en API-paden. Tailscale Serve verzorgt HTTPS en stuurt verkeer door naar het lokale proces. De backend luistert uitsluitend op loopback. De toegang via het tailnet is uitsluitend bedoeld voor de eigenaar. Tailscale Serve vermeldt voor deze route `tailnet only`. De Tailscale-regels voor de identiteit van de eigenaar moeten vanaf diens apparaat worden bevestigd.
+
+## Vaste HTML en taakverdeling
+
+De hoofdpagina is een vast HTML-bronbestand in `web/`. Python serveert dit bestand rechtstreeks. Bij een andere club, ploeg of week blijft de pagina-indeling gelijk en werkt JavaScript de betrokken onderdelen bij met gegevens uit de eigen API.
+
+| Onderdeel | Verantwoordelijkheid |
+|---|---|
+| HTML en CSS | HTML bepaalt de structuur van de clubkeuze, scorebanner, kalender en het klassement. CSS bepaalt de opmaak en de indeling op laptop en gsm. |
+| JavaScript | Houdt de actieve selectie bij, vraagt gegevens op via `/api/` en vult de bijbehorende paginaonderdelen. Toont per onderdeel ook de laadstatus, ophaaltijd of foutmelding wanneer die relevant is. |
+| Python | Serveert de vaste webbestanden en verzorgt de gegevens-API. Haalt VBL-gegevens op, controleert de antwoorden, beheert de tijdelijke cache en levert gegevens met hun ophaaltijd aan JavaScript. |
+
+## Licht en donker thema
+
+De vaste HTML bevat een zichtbare themaschakelaar. `web/styles/theme.css` bepaalt de lichte en donkere kleuren; `web/scripts/theme.js` kiest bij de eerste opening de systeemvoorkeur en bewaart een handmatige keuze in de browser onder `results-dashboard-theme`. De keuze verandert alleen de weergave en doet geen API-aanvraag. Python serveert de extra CSS en JavaScript als statische bestanden.
+
+De clubkop gebruikt een CSS-kleurenpalet per clubstijl, zowel in licht als donker. JavaScript zet alleen de clubstijl als data-attribuut op de vaste HTML. De ploegkeuze staat als horizontale, scrollbare balk onder de clubkop; de gekozen ploeg en de actieve weergave zijn zichtbaar gemarkeerd.
+
+## Van ploegkeuze tot uitslag
+
+1. De browser opent de hoofdpagina. De Python-service levert HTML, CSS, JavaScript en afbeeldingen uit `web/`.
+2. Bij een ploegkeuze vraagt de frontend gegevens op via relatieve routes onder `/api/`, bijvoorbeeld `GET /api/teams/{team-id}/wedstrijden`. De pagina en haar API hebben dezelfde HTTPS-origin.
+3. De backend vertaalt vaste routes voor clubs, ploegen, wedstrijden en klassementen naar de bijbehorende VBL-aanroepen. Eén VBL-client beheert de bronadressen, time-outs en controle van HTTP-status en antwoordstructuur. De browser geeft enkel de benodigde identificatoren en filters door.
+4. De backend geeft gegevens en hun ophaaltijd terug. De frontend werkt alleen onderdelen van de actieve selectie bij. Wedstrijden en klassement kunnen worden getoond terwijl andere onderdelen nog laden.
+
+| Lokale GET-route | Gebruik |
+|---|---|
+| `/api/clubs/{club-id}` | Clubinformatie, ploeg- en poulekeuze, bestuur en sporthallen. |
+| `/api/clubs/{club-id}/leden` | Ledenlijst, opgevraagd bij het openen van de weergave. |
+| `/api/clubs/{club-id}/wedstrijden` | Clubkalender en scorebanner. |
+| `/api/teams/{team-id}/wedstrijden` | Ploegkalender en wedstrijden van de reeksgenoten. |
+| `/api/reeksen/{poule-id}/klassement` | Klassement en deelnemende ploegen voor de reekskalender. |
+
+De Python-service haalt de VBL-gegevens via HTTPS op. Voor de reekskalender selecteert de browser uit de ploegkalenders de wedstrijden van de gekozen poule en ontdubbelt ze op wedstrijd-ID. Het iCal-abonnement verwijst naar de bestaande externe VBL-feed voor de geselecteerde ploeg.
+
+## Actualiteit en uitval
+
+De Python-service bewaart geldige VBL-antwoorden in het procesgeheugen, per route en identificator. De versheidsduur begint bij een geslaagde ophaling.
+
+| Gegevens | Versheidsduur |
+|---|---|
+| Club- en ploegwedstrijden | 1 minuut |
+| Klassement | 5 minuten |
+| Clubinformatie en ledenlijst | 4 uur |
+
+Verlopen gegevens blijven beschikbaar als terugval tot ze worden vervangen of verdrongen. De cache bevat maximaal 512 antwoorden en verdringt bij ruimtegebrek het langst ongebruikte antwoord. Een herstart maakt de cache leeg. Gelijktijdige aanvragen voor dezelfde sleutel delen één verversing.
+
+De API levert de oorspronkelijke UTC-tijd in `opgehaaldOp` en markeert een terugval na een mislukte verversing met `verouderd: true`. De browser toont de datum en tijd in de Belgische tijdzone. Voor een samengestelde reekskalender toont hij bij terugval de oudste ophaaltijd van de verouderde bronnen. Ontbreekt een deel van de ploegkalenders, dan blijven de beschikbare wedstrijden zichtbaar met de melding dat de reeks onvolledig is.
+
+Zolang het antwoord vers is, gebruikt de backend de cache. Na het verstrijken van de bewaartijd probeert hij VBL opnieuw. Mislukt dit en is een eerder geldig antwoord beschikbaar, dan toont de frontend dat antwoord met de oorspronkelijke ophaaltijd en de melding dat verversen is mislukt. Zonder eerder antwoord toont alleen het betrokken onderdeel een foutmelding. Een mislukte aanvraag overschrijft het laatste geldige antwoord niet.
+
+## Projectindeling en beheer
+
+De ontwikkelmap is `C:\dev\resultsDashboard`. Op Ubuntu is `~/resultsDashboard/` de beoogde projectmap.
+
+| Pad in het project | Verantwoordelijkheid |
+|---|---|
+| `web/` | Bestaande browserinterface, stijlen, logo’s en afbeeldingen. Alleen deze map wordt als statische inhoud aangeboden. |
+| `app/` | Python-service met de lokale API, VBL-client en cache. |
+| `.venv/` | Python-omgeving voor deze toepassing, lokaal aangemaakt per platform. |
+| `docs/structure/architecture.md` | De ontwerpkeuzes en de grenzen tussen de onderdelen. |
+
+Op Ubuntu staat het project in `/home/<gebruiker>/resultsDashboard`, met een eigen `.venv`. De unit staat in `~/.config/systemd/user/resultsdashboard.service` en start `.venv/bin/python -B -m app.server --port 8764`. `loginctl` meldt `Linger=yes`, waardoor de gebruikersservice bij het opstarten actief kan worden. Gebruik `systemctl --user status resultsdashboard` en `journalctl --user -u resultsdashboard` voor status en logs. Tailscale Serve stuurt HTTPS-poort 8764 door naar `http://127.0.0.1:8764`. De stappen voor bijwerken en terugzetten staan in [de beheerhandleiding](../deployment/ubuntu_server.md).
