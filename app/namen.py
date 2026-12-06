@@ -7,9 +7,14 @@ from pathlib import Path
 
 def _laad(pad=Path(__file__).with_name("namen.json")):
     tabellen = json.loads(pad.read_text(encoding="utf-8"))
-    # Losse teksten zijn groepskoppen; alleen [zoek, vervang]-paren tellen.
-    return {naam: [tuple(regel) for regel in regels if isinstance(regel, list)]
-            for naam, regels in tabellen.items() if not naam.startswith("_")}
+    # Losse teksten zijn groepskoppen. De ploegtabel heeft per rij [zoek, club, banner];
+    # null in een kolom betekent dat die weergave de rij overslaat.
+    ploeg = [regel for regel in tabellen["ploeg"] if isinstance(regel, list)]
+    return {
+        "reeks": [tuple(regel) for regel in tabellen["reeks"] if isinstance(regel, list)],
+        "club": [(zoek, club) for zoek, club, _ in ploeg if club is not None],
+        "banner": [(zoek, banner) for zoek, _, banner in ploeg if banner is not None],
+    }
 
 
 TABELLEN = _laad()

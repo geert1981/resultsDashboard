@@ -9,15 +9,23 @@ from app.server import view_record
 
 
 class NamenTests(unittest.TestCase):
-    def test_tabellen_bevatten_alleen_paren_en_koppen(self):
+    def test_tabellen_bevatten_alleen_rijen_en_koppen(self):
         ruw = json.loads(Path(namen.__file__).with_name("namen.json").read_text(encoding="utf-8"))
-        for tabel in ("club", "banner", "reeks"):
+        for tabel, kolommen in (("reeks", 2), ("ploeg", 3)):
             for regel in ruw[tabel]:
                 self.assertTrue(isinstance(regel, str) or (
-                    isinstance(regel, list) and len(regel) == 2
-                    and all(isinstance(x, str) for x in regel) and regel[0]), regel)
-            zoek = [z for z, _ in namen.TABELLEN[tabel]]
+                    isinstance(regel, list) and len(regel) == kolommen and isinstance(regel[0], str) and regel[0]
+                    and all(isinstance(x, str) or (x is None and kolommen == 3) for x in regel[1:])
+                    and any(x is not None for x in regel[1:])), regel)
+            zoek = [r[0] for r in ruw[tabel] if isinstance(r, list)]
             self.assertEqual(len(zoek), len(set(zoek)), tabel)
+
+    def test_ploegtabel_vult_club_en_banner(self):
+        tabel = [["Fictief Basket", "Fictief", "FIC"], ["Alleen Club", "Club", None], ["Alleen Banner", None, "BAN"]]
+        with patch.object(Path, "read_text", return_value=json.dumps({"reeks": [], "ploeg": tabel})):
+            tabellen = namen._laad()
+        self.assertEqual(tabellen["club"], [("Fictief Basket", "Fictief"), ("Alleen Club", "Club")])
+        self.assertEqual(tabellen["banner"], [("Fictief Basket", "FIC"), ("Alleen Banner", "BAN")])
 
     def test_eerste_treffer_vervangt_alle_voorkomens(self):
         tabel = {"club": [("Noord", "N"), ("Noordveld", "NV")]}
