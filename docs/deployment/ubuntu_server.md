@@ -29,55 +29,39 @@ curl -s http://127.0.0.1:8764/api/config
 
 Beperk de sleutel in Google Cloud tot de Maps Embed API en tot de HTTP-verwijzer van de privé-URL.
 
-## Bijwerken vanaf Windows
+## Bijwerken via GitHub
 
-De bronmap op Windows is `C:\dev\resultsDashboard`. De server gebruikt geen Git-checkout. Voer deze overdracht vanuit PowerShell op Windows uit. De bestaande SSH-sleutel `~/.ssh/<sleutel>` heeft toegang als `<gebruiker>`.
+De projectmap op de server is een Git-checkout van `https://github.com/geert1981/resultsDashboard` (branch `main`). De repository is openbaar, dus `git pull` heeft geen inloggegevens nodig. `.venv/`, `.releases/` en `__pycache__/` staan in `.gitignore`. De Maps-sleutel staat buiten Git in `~/.config/systemd/user/resultsdashboard.service.d/maps-key.conf`.
 
-```powershell
-cd C:\dev\resultsDashboard
-scp -i $env:USERPROFILE/.ssh/<sleutel> -r app web tests docs AGENTS.md <gebruiker>@<server-ip>:~/resultsDashboard/.incoming/
-```
-
-Voer daarna op Ubuntu deze stappen uit. Het versiearchief bevat de bestanden vóór de update. De service draait tijdens de overdracht door. De korte onderbreking begint bij `systemctl --user stop`.
+Werk op Windows, commit en push naar `main`. Voer daarna op Ubuntu uit:
 
 ```bash
-cd ~/resultsDashboard
-.venv/bin/python -B -m unittest discover -s .incoming/tests -p test_cache.py
-mkdir -p .releases
-tar -czf ".releases/pre-update-$(date +%Y%m%d-%H%M%S).tgz" app web tests docs AGENTS.md
-systemctl --user stop resultsdashboard
-rsync -a --delete .incoming/app/ app/
-rsync -a --delete .incoming/web/ web/
-rsync -a --delete .incoming/tests/ tests/
-rsync -a --delete .incoming/docs/ docs/
-cp .incoming/AGENTS.md AGENTS.md
-systemctl --user start resultsdashboard
-systemctl --user is-active resultsdashboard
-curl --retry 8 --retry-delay 1 --retry-connrefused -f -o /dev/null http://127.0.0.1:8764/
-curl -f -o /dev/null https://ubuntu-server.<tailnet>.ts.net:8764/
-curl -f -o /dev/null https://ubuntu-server.<tailnet>.ts.net/
+~/resultsDashboard/deploy/update.sh
 ```
 
-De laatste HTTPS-controle betreft Training Dashboard. Als de update mislukt, gebruik het laatst aangemaakte archief uit `.releases/` en volg de herstelstappen hieronder.
+Het script stopt als er lokale wijzigingen zijn. Het haalt `origin/main` op, toont de nieuwe commits, draait de Python-tests, herstart de service en controleert `http://127.0.0.1:8764/`. Mislukt een test of de controle, dan zet het de vorige commit terug en herstart het de service. De korte onderbreking valt bij de herstart. Controleer daarna de privé-URL:
+
+```bash
+curl -f -o /dev/null https://ubuntu-server.<tailnet>.ts.net:8764/
+```
+
+Vanaf Windows kan het in één stap:
+
+```powershell
+ssh -i $env:USERPROFILE/.ssh/<sleutel> <gebruiker>@<server-ip> '~/resultsDashboard/deploy/update.sh'
+```
 
 ## Vorige versie terugzetten
 
-Bekijk eerst de beschikbare archieven met `ls -lh .releases/`. Vervang in de opdracht de voorbeeldnaam door het gekozen archief. Het archief wordt eerst onder `.restore/` uitgepakt, waarna `rsync --delete` ook bestanden verwijdert die pas na die versie zijn toegevoegd.
+Kies een eerdere commit en zet de map daarop terug:
 
 ```bash
 cd ~/resultsDashboard
-mkdir -p .restore
-tar -xzf .releases/pre-update-YYYYMMDD-UUMMSS.tgz -C .restore
-systemctl --user stop resultsdashboard
-rsync -a --delete .restore/app/ app/
-rsync -a --delete .restore/web/ web/
-rsync -a --delete .restore/tests/ tests/
-rsync -a --delete .restore/docs/ docs/
-cp .restore/AGENTS.md AGENTS.md
-systemctl --user start resultsdashboard
-systemctl --user is-active resultsdashboard
+git log --oneline -10
+git reset --hard <commit>
+systemctl --user restart resultsdashboard
 curl --retry 8 --retry-delay 1 --retry-connrefused -f -o /dev/null http://127.0.0.1:8764/
 ```
 
-De huidige eerste versie is bewaard als `.releases/baseline-2026-12-06.tgz`. Het archief is apart uitgepakt en gecontroleerd. De bijwerkstappen zijn met dezelfde versie uitgevoerd. De herstelstappen zijn tot en met het apart uitpakken gecontroleerd. Een herstel over de live bestanden is niet uitgevoerd.
+Een volgende `deploy/update.sh` brengt de map weer naar `origin/main`. Draai de wijziging op GitHub terug met `git revert` als die versie niet meer terug mag komen. De archieven in `.releases/` dateren van vóór de omschakeling naar Git; `pre-git-*.tgz` is de toestand vlak ervoor.
 
