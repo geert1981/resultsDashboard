@@ -20,14 +20,15 @@
     height: 30px;
     border: none;
 }
-.socialbar button {
+.socialbar a {
     margin-right: 15px;
     background-color: transparent;
     border: none;
     padding: 5px;
     cursor: pointer;
+    display: inline-block;
 }
 
-.socialbar button:hover {
+.socialbar a:hover {
     background-color: #555;
 }

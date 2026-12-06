@@ -2,19 +2,8 @@
 // CONFIG & INIT
 // =======================================================================================================================================
 const CONFIG = {
-    defaultClub: "BVBL1106",
-    icalBaseUrl: "https://vblcal.wisseq.eu/vblcalsync/calsync.aspx?guid=",
     logoIdLength: 8,
     weekDays: 7,
-    socialUrls: {
-        youtube: "https://www.youtube.com/@basketbalvlaanderen",
-        instagram: "https://www.instagram.com/basketbalvlaanderen/",
-        linkedin: "https://be.linkedin.com/company/basketbal-vlaanderen",
-        facebook: "https://www.facebook.com/basketbalvlaanderenvzw/",
-        x_twitter: "https://twitter.com/BasketbalVlaand/status/439483647046205440",
-        tiktok: "https://www.tiktok.com/tag/basketbalvlaanderen",
-        stats: "https://app.basketballstatsvlaanderen.be"
-    },
     bestuurRollen: ["voorzitter", "secretaris", "penningmeester", "ondervoorzitter"],
     divIds: [
         "klassement", "kalender_team", "kalender_reeks", "kalender_club", "leden", "bestuur", "sporthal"
@@ -83,41 +72,8 @@ window.clubData = {
     reeksWedstrijden: [] // Alle wedstrijden van reeksgenoten
 };
 
-// =======================================================================================================================================
-// CLUB INFO
-// =======================================================================================================================================
-const CLUBS_INFO = {
-    BVBL1106: { name: "KBBC Union Leopoldsburg", pageStyle: "green", teamLogo: "logos/BVBL1106.png" },
-    BVBL1465: { name: "Hubo Limburg United", pageStyle: "darkblue", teamLogo: "logos/BVBL1465.png" },
-    BVBL1156: { name: "BBC Croonen Lommel", pageStyle: "red", teamLogo: "logos/BVBL1156.png" },
-    BVBL1267: { name: "Style Stevoort BBC", pageStyle: "stevoort", teamLogo: "logos/BVBL1267.png" },
-    BVBL1076: { name: "KBBC Miners Beringen", pageStyle: "gray", teamLogo: "logos/BVBL1076.png" },
-    BVBL1294: { name: "BasKet Tongeren", pageStyle: "blue", teamLogo: "logos/BVBL1294.png" },
-    BVBL1130: { name: "Basket Zonhoven", pageStyle: "blue", teamLogo: "logos/BVBL1130.png" },
-    BVBL1126: { name: "K. Vabco Mol BBC", pageStyle: "lightblue", teamLogo: "logos/BVBL1126.png" },
-    BVBL1022: { name: "BC Oostende Basket@Sea", pageStyle: "yellow", teamLogo: "logos/BVBL1022.png" },
-    BVBL1146: { name: "Peer BBC vzw", pageStyle: "yellow", teamLogo: "logos/BVBL1146.png" },
-    BVBL1027: { name: "Kon Sint-Truidense Basketbal (KSTBB)", pageStyle: "yellow", teamLogo: "logos/BVBL1027.png" },
-    BVBL1081: { name: "KBBC Zolder vzw", pageStyle: "green", teamLogo: "logos/BVBL1081.png" },
-    BVBL1051: { name: "KBGO Finexa Basket@Sea", pageStyle: "darkblue", teamLogo: "logos/BVBL1051.png" },
-    BVBL1104: { name: "BBC Optima Tessenderlo", pageStyle: "blue", teamLogo: "logos/BVBL1104.png" },
-    BVBL1419: { name: "Basket Houthalen", pageStyle: "blue", teamLogo: "logos/BVBL1419.png" },
-    BVBL1255: { name: "GSG Aarschot", pageStyle: "green", teamLogo: "logos/BVBL1255.png" },
-    BVBL1195: { name: "Guco Lier", pageStyle: "stevoort", teamLogo: "logos/BVBL1195.png" },
-    BVBL1217: { name: "Hades Kiewit BBC", pageStyle: "green", teamLogo: "logos/BVBL1217.png" },
-    BVBL1087: { name: "Hasselt BT", pageStyle: "gray", teamLogo: "logos/BVBL1087.png" },
-    BVBL1223: { name: "Nieuwerkerken", pageStyle: "red", teamLogo: "logos/BVBL1223.png" },
-    BVBL1455: { name: "Bree Basket", pageStyle: "blue", teamLogo: "logos/BVBL1455.png" },
-    BVBL1458: { name: "Elite Academy Antwerp", pageStyle: "gray", teamLogo: "logos/BVBL1458.png" },
-    BVBL1189: { name: "Oxaco BBC Boechout", pageStyle: "green", teamLogo: "logos/BVBL1189.png" },
-    BVBL1249: { name: "Zuiderkempen", pageStyle: "red", teamLogo: "logos/BVBL1249.png" },
-    BVBL1004: { name: "Antwerp Giants", pageStyle: "red", teamLogo: "logos/BVBL1004.png" },
-    BVBL1169: { name: "BBC Pelt", pageStyle: "green", teamLogo: "logos/BVBL1169.png" },
-    BVBL1225: { name: "Basketclub Campinia Dessel-Retie", pageStyle: "red", teamLogo: "logos/BVBL1225.png" },
-    BVBL1092: { name: "Basket Malle", pageStyle: "blue", teamLogo: "logos/BVBL1092.png" },
-    BVBL1176: { name: "Basket Lummen", pageStyle: "yellow", teamLogo: "logos/BVBL1176.png" },
-    BVBL1125: { name: "AB InBev Leuven Bears", pageStyle: "gray", teamLogo: "logos/BVBL1125.png" }
-}
+// Clubweergave (laadnaam, kleurstijl, logo) en standaardclub uit /api/config.
+let clubWeergave = {clubs: {}};
 
 // =======================================================================================================================================
 // API URLS
@@ -168,13 +124,13 @@ function selectionRequest(slot) {
 }
 
 async function getClubDetails(bvbl) {
-    closeIcalPopup?.();
+    closeIcal();
     window.selected_bvbl = bvbl;
     const state = {clubDetails: [], teamId: null, teamNaam: '', teamNaamKort: '', pouleId: null};
     window.clubData = state;
     applyClubInfo(bvbl);
     show_div('kalender_team');
-    DOM_ELEMENTS.clubnaam.textContent = CLUBS_INFO[bvbl]?.name || bvbl;
+    DOM_ELEMENTS.clubnaam.textContent = clubWeergave.clubs[bvbl]?.naam || bvbl;
     for (const el of [DOM_ELEMENTS.stamnummer, DOM_ELEMENTS.secretaris, DOM_ELEMENTS.adres,
         DOM_ELEMENTS.teamButtonsContainer, DOM_ELEMENTS.klassementButtons, DOM_ELEMENTS.titleReeks,
         DOM_ELEMENTS.titleKlassement, DOM_ELEMENTS.bannerContainer]) el.replaceChildren();
@@ -214,7 +170,7 @@ async function getClubDetails(bvbl) {
 }
 
 async function getTeamWedstrijden(teamId, teamNaam, teamPoules, teamNaamKort) {
-    closeIcalPopup?.();
+    closeIcal();
     Object.assign(window.clubData, {teamId, teamNaam, teamNaamKort: teamNaamKort || teamNaam});
     await Promise.all([
         getAndStoreTeamWedstrijden(teamId),
@@ -351,14 +307,14 @@ function setActiveTeamButton(teamId) {
 }
 
 function applyClubInfo(bvbl) {
-    const info = CLUBS_INFO[bvbl];
+    const info = clubWeergave.clubs[bvbl];
     if (!info) return;
-    DOM_ELEMENTS.resultClubDetails.dataset.clubStyle = info.pageStyle || 'gray';
+    DOM_ELEMENTS.resultClubDetails.dataset.clubStyle = info.stijl || 'gray';
     DOM_ELEMENTS.resultClubDetails.removeAttribute('style');
     const logoDiv = DOM_ELEMENTS.teamLogo;
     logoDiv.innerHTML = '';
     const img = document.createElement('img');
-    img.src = info.teamLogo;
+    img.src = info.logo;
     img.alt = 'Club Logo';
     logoDiv.appendChild(img);
 
@@ -732,12 +688,7 @@ function renderBanner(wedstrijden) {
                 ulElement.click();
             }
         });
-        ulElement.onclick = function() {
-            const wedguid = kalenderBannerGameGuid;
-            const bvbl = window.selected_bvbl;
-            const wedUrl = `${CONFIG.socialUrls.stats}/clubs/${bvbl}/${kalenderBannerHTeamId}/${wedguid}`;
-            window.open(wedUrl, '_blank');
-        };
+        ulElement.onclick = () => openExtern(game.statsUrl);
 
         // Voeg de HTML-structuur toe aan het li-element
         liElement.innerHTML = bannerHtml`
@@ -854,99 +805,31 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // === Default club/team laden bij openen pagina ===
     initClubSelection();
-    const defaultBvbl = CONFIG.defaultClub;
-    updateActiveClubButton(defaultBvbl);
-    getClubDetails(defaultBvbl);
     get_current_week();
     initBannerScroll();
+    loadConfig().then(config => {
+        if (config.clubs) clubWeergave = config;
+        const defaultBvbl = config.standaardClub || document.querySelector('[data-club-id]')?.dataset.clubId;
+        updateActiveClubButton(defaultBvbl);
+        getClubDetails(defaultBvbl);
+    });
 });
 
 // =======================================================================================================================================
 // SOCIAL MEDIA & EXTERNAL LINKS
 // =======================================================================================================================================
-function youtube() {
-    window.open(CONFIG.socialUrls.youtube, '_blank');
+function openExtern(url) {
+    if (url) window.open(url, '_blank', 'noopener');
 }
-function instagram() {
-    window.open(CONFIG.socialUrls.instagram, '_blank');
+function huidigePloeg() {
+    const teams = window.clubData?.clubDetails?.[0]?.teams || [];
+    return teams.find(team => team.guid === window.clubData.teamId);
 }
-function linkedin() {
-    window.open(CONFIG.socialUrls.linkedin, '_blank');
-}
-function facebook() {
-    window.open(CONFIG.socialUrls.facebook, '_blank');
-}
-function x_twitter() {
-    window.open(CONFIG.socialUrls.x_twitter, '_blank');
-}
-function tiktok() {
-    window.open(CONFIG.socialUrls.tiktok, "_blank");
-}
-function stats() {
-    window.open(CONFIG.socialUrls.stats, "_blank");
-}
-function stats_team() {
-    console.groupCollapsed('<<< STATS TEAM >>>');
-    
-    const teamNaam = window.clubData.teamNaam;
-    const teamId = window.clubData.teamId;
-    const bvbl = window.selected_bvbl;
-    
-    if (!teamId || !bvbl) {
-        console.error('Geen team of club geselecteerd voor stats');
-        console.groupEnd();
-        return;
-    }
-    
-    const baseUrl = `${CONFIG.socialUrls.stats}/clubs/`;
-    const urlStatsTeam = `${baseUrl}${bvbl}/${teamId}`;
-    const urlFinal = urlStatsTeam.replace(/ /g, '%20');
-    
-    console.log(`Team: ${teamNaam} | ID: ${teamId}`);
-    console.log(`Stats URL: ${urlFinal}`);
-    console.groupEnd();
-    
-    window.open(urlFinal, "_blank");
-}
-function stats_club() {
-    console.groupCollapsed('<<< STATS CLUB >>>');
-    
-    const bvbl = window.selected_bvbl;
-    
-    if (!bvbl) {
-        console.error('Geen club geselecteerd voor stats');
-        console.groupEnd();
-        return;
-    }
-    
-    const baseUrl = `${CONFIG.socialUrls.stats}/clubs/`;
-    const urlFinal = baseUrl + bvbl;
-    
-    console.log(`Club: ${bvbl}`);
-    console.log(`Stats URL: ${urlFinal}`);
-    console.groupEnd();
-    
-    window.open(urlFinal, "_blank");
-}
+function stats_team() { openExtern(huidigePloeg()?.statsUrl); }
+function stats_club() { openExtern(window.clubData?.clubDetails?.[0]?.statsUrl); }
 function stats_reeks() {
-    console.groupCollapsed('<<< STATS REEKS >>>');
-    
-    const pouleId = window.clubData.pouleId;
-    
-    if (!pouleId) {
-        console.error('Geen reeks geselecteerd voor stats');
-        console.groupEnd();
-        return;
-    }
-    
-    const baseUrl = `${CONFIG.socialUrls.stats}/competitions/`;
-    const urlFinal = baseUrl + pouleId;
-    
-    console.log(`Poule ID: ${pouleId}`);
-    console.log(`Stats URL: ${urlFinal}`);
-    console.groupEnd();
-    
-    window.open(urlFinal, "_blank");
+    const poule = huidigePloeg()?.poules?.find(p => p.guid === window.clubData.pouleId);
+    openExtern(poule?.statsUrl);
 }
 
 // =======================================================================================================================================
@@ -1037,135 +920,36 @@ function update_kalender_reeks_id() {
 // =======================================================================================================================================
 // ICAL FUNCTION
 // =======================================================================================================================================
-let closeIcalPopup = null;
+function closeIcal() {
+    const dialog = document.getElementById('ical_dialog');
+    if (dialog?.open) dialog.close();
+}
+
+async function kopieer(tekst, invoer) {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(tekst);
+            return true;
+        } catch (_) {}
+    }
+    invoer.select();
+    try { return document.execCommand('copy'); } catch (_) { return false; }
+}
 
 function ical() {
-    closeIcalPopup?.();
-    console.groupCollapsed('<<< ICAL >>>');
-    
-    // Gebruik window.clubData in plaats van localStorage
-    const teamNaam = window.clubData.teamNaam;
-    const teamId = window.clubData.teamId;
-
-    if (!teamId) {
-        console.error('Geen team geselecteerd voor iCal');
-        console.groupEnd();
-        return;
-    }
-    const teamIdNoSpace = teamId.replace(/\s+/g, '00');
-    const urlIcal = CONFIG.icalBaseUrl + teamIdNoSpace;
-
-    console.log(`Team: ${teamNaam} | ID: ${teamId}`);
-    console.log(`iCal URL: ${urlIcal}`);
-    console.groupEnd();
-
-    // CREATE POPUP
-    const popupContainer = document.createElement('div');
-    popupContainer.className = 'ical-popup';
-    popupContainer.style.cssText = `
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        padding: 20px;
-        border-radius: 8px;
-        z-index: 9999;
-        max-width: 500px;
-        width: 90%;
-    `;
-
-    // CREATE POPUP ELEMENTS
-    const popupTitle = document.createElement('h3');
-    popupTitle.textContent = `iCal voor ${teamNaam}`;
-    popupTitle.style.marginTop = '0';
-
-    const popupText = document.createElement('p');
-    popupText.textContent = 'Kopieer het onderstaande iCal-adres en voeg het toe aan je agenda:';
-
-    const popupInput = document.createElement('input');
-    popupInput.type = 'text';
-    popupInput.value = urlIcal;
-    popupInput.readOnly = true;
-    popupInput.style.cssText = `
-        width: 100%;
-        padding: 8px;
-        margin: 10px 0;
-        border-radius: 4px;
-        box-sizing: border-box;
-    `;
-
-    // BUTTONS CONTAINER
-    const buttonContainer = document.createElement('div');
-    buttonContainer.style.cssText = `
-        display: flex;
-        gap: 10px;
-        justify-content: flex-end;
-        margin-top: 15px;
-    `;
-
-    // COPY BUTTON
-    const copyBtn = document.createElement('button');
-    copyBtn.textContent = 'Kopiëren';
-    copyBtn.className = 'ical-copy';
-    copyBtn.style.cssText = `
-        padding: 8px 16px;
-        border-radius: 4px;
-        cursor: pointer;
-    `;
-    copyBtn.addEventListener('click', function() {
-        popupInput.select();
-        navigator.clipboard.writeText(urlIcal).then(() => {
-            copyBtn.textContent = 'Gekopieerd!';
-            setTimeout(() => {
-                copyBtn.textContent = 'Kopiëren';
-            }, 2000);
-        }).catch(() => {
-            // Fallback voor oude browsers
-            document.execCommand('copy');
-            copyBtn.textContent = 'Gekopieerd!';
-            setTimeout(() => {
-                copyBtn.textContent = 'Kopiëren';
-            }, 2000);
-        });
-    });
-
-    // CLOSE BUTTON
-    const closeBtn = document.createElement('button');
-    closeBtn.textContent = 'Sluiten';
-    closeBtn.className = 'ical-close';
-    closeBtn.style.cssText = `
-        padding: 8px 16px;
-        border-radius: 4px;
-        cursor: pointer;
-    `;
-    const close = () => {
-        popupContainer.remove();
-        document.removeEventListener('keydown', handleEscape);
-        closeIcalPopup = null;
+    const team = huidigePloeg();
+    if (!team?.icalUrl) return;
+    const dialog = document.getElementById('ical_dialog');
+    const input = document.getElementById('ical_url');
+    const copy = document.getElementById('ical_copy');
+    document.getElementById('ical_title').textContent = `iCal voor ${window.clubData.teamNaam || team.naam}`;
+    input.value = team.icalUrl;
+    copy.textContent = 'Kopiëren';
+    copy.onclick = async () => {
+        copy.textContent = await kopieer(input.value, input) ? 'Gekopieerd!' : 'Selecteer en kopieer zelf';
+        setTimeout(() => { copy.textContent = 'Kopiëren'; }, 2000);
     };
-    closeBtn.addEventListener('click', close);
-
-    // ADD ELEMENTS TO POPUP
-    popupContainer.appendChild(popupTitle);
-    popupContainer.appendChild(popupText);
-    popupContainer.appendChild(popupInput);
-    buttonContainer.appendChild(copyBtn);
-    buttonContainer.appendChild(closeBtn);
-    popupContainer.appendChild(buttonContainer);
-
-    // ADD POPUP TO DOM
-    document.body.appendChild(popupContainer);
-
-    // SELECT TEXT IN THE INPUT FIELD
-    popupInput.select();
-    popupInput.focus();
-
-    // CLOSE ON ESCAPE KEY
-    const handleEscape = (event) => {
-        if (event.key === 'Escape') {
-            close();
-        }
-    };
-    closeIcalPopup = close;
-    document.addEventListener('keydown', handleEscape);
+    document.getElementById('ical_close').onclick = closeIcal;
+    dialog.showModal();
+    input.select();
 }

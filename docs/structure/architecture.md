@@ -44,14 +44,19 @@ De clubkop gebruikt een CSS-kleurenpalet per clubstijl, zowel in licht als donke
 
 | Lokale GET-route | Gebruik |
 |---|---|
-| `/api/clubs/{club-id}` | Clubinformatie, ploeg- en poulekeuze, bestuur en sporthallen. |
+| `/api/config` | Clubweergave (laadnaam, kleurstijl, logo), standaardclub en Maps-sleutel; eenmaal geladen bij het openen. |
+| `/api/clubs/{club-id}` | Clubinformatie, ploeg- en poulekeuze, bestuur, sporthallen en links naar statistieken en iCal. |
 | `/api/clubs/{club-id}/leden` | Ledenlijst, opgevraagd bij het openen van de weergave. |
 | `/api/clubs/{club-id}/wedstrijden` | Clubkalender en scorebanner. |
 | `/api/teams/{team-id}/wedstrijden` | Ploegkalender. |
 | `/api/reeksen/{poule-id}/klassement` | Klassement en deelnemende ploegen. |
 | `/api/reeksen/{poule-id}/wedstrijden` | Reekskalender, samengesteld door de backend. |
 
-De Python-service haalt de VBL-gegevens via HTTPS op. Wedstrijdlijsten komen gesorteerd op datum en begintijd (`20.30` en `20:30` worden beide herkend; zonder tijd eerst, zonder datum achteraan) en elke wedstrijd krijgt `datum` (jjjj-mm-dd) en `week`, de maandag van haar week. De browser bepaalt alleen welke week getoond wordt, op Belgische kalenderdatum, en toont de wedstrijden met die `week`. Voor de reekskalender haalt de backend het klassement en de kalenders van alle ploegen in de poule (via de cache), houdt de wedstrijden van die poule over, ontdubbelt ze op wedstrijd-ID en sorteert ze. Ontbreekt een deel van de ploegkalenders, dan meldt het antwoord `onvolledig`; ontbreken ze allemaal, dan volgt een fout. `opgehaaldOp` is de oudste verouderde bron, of anders de oudste bron. De logica staat in `app/kalender.py`. Het iCal-abonnement verwijst naar de bestaande externe VBL-feed voor de geselecteerde ploeg.
+De Python-service haalt de VBL-gegevens via HTTPS op. Wedstrijdlijsten komen gesorteerd op datum en begintijd (`20.30` en `20:30` worden beide herkend; zonder tijd eerst, zonder datum achteraan) en elke wedstrijd krijgt `datum` (jjjj-mm-dd) en `week`, de maandag van haar week. De browser bepaalt alleen welke week getoond wordt, op Belgische kalenderdatum, en toont de wedstrijden met die `week`. Voor de reekskalender haalt de backend het klassement en de kalenders van alle ploegen in de poule (via de cache), houdt de wedstrijden van die poule over, ontdubbelt ze op wedstrijd-ID en sorteert ze. Ontbreekt een deel van de ploegkalenders, dan meldt het antwoord `onvolledig`; ontbreken ze allemaal, dan volgt een fout. `opgehaaldOp` is de oudste verouderde bron, of anders de oudste bron. De logica staat in `app/kalender.py`.
+
+Externe links bouwt de backend in `app/links.py`: statistieken voor club, ploeg, poule en scorebannerwedstrijd (`statsUrl`) en de iCal-feed per ploeg (`icalUrl`). De clubweergave en de standaardclub staan in `app/clubs.json`. De vaste socials zijn gewone links in de HTML en de iCal-dialoog is een `<dialog>` in de HTML; JavaScript vult alleen titel en adres. Kopiëren gebruikt de Clipboard API als die er is en anders selectie met `execCommand('copy')`.
+
+Webbestanden gaan mee met `Cache-Control: no-cache`, zodat de browser na een update geen oude HTML met nieuwe JavaScript combineert. API-antwoorden krijgen `no-store`. Het iCal-abonnement verwijst naar de bestaande externe VBL-feed voor de geselecteerde ploeg.
 
 ## Actualiteit en uitval
 
@@ -76,7 +81,7 @@ De ontwikkelmap is `C:\dev\resultsDashboard`. Op Ubuntu is `~/resultsDashboard/`
 | Pad in het project | Verantwoordelijkheid |
 |---|---|
 | `web/` | Bestaande browserinterface, stijlen, logo’s en afbeeldingen. Alleen deze map wordt als statische inhoud aangeboden. |
-| `app/` | Python-service met de lokale API, VBL-client, cache en naamtabellen (`namen.json`). |
+| `app/` | Python-service met de lokale API, VBL-client, cache, naamtabellen (`namen.json`), clubweergave (`clubs.json`), kalenderlogica en links. |
 | `.venv/` | Python-omgeving voor deze toepassing, lokaal aangemaakt per platform. |
 | `docs/structure/architecture.md` | De ontwerpkeuzes en de grenzen tussen de onderdelen. |
 

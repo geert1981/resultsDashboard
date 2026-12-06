@@ -23,20 +23,47 @@
 }
 
 .ical-popup {
+    max-width: 500px;
+    width: 90%;
+    padding: 20px;
+    border-radius: 8px;
     background: #fff;
     color: #172633;
     border: 1px solid #c8d3da;
     box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
 }
 
+.ical-popup::backdrop {
+    background: rgba(0, 0, 0, .35);
+}
+
+.ical-popup h3 {
+    margin-top: 0;
+}
+
 .ical-popup input {
+    width: 100%;
+    padding: 8px;
+    margin: 10px 0;
+    border-radius: 4px;
+    box-sizing: border-box;
     border: 1px solid #aebdc6;
     background: #fff;
     color: #172633;
 }
 
+.ical-popup .ical-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
 .ical-popup .ical-copy,
 .ical-popup .ical-close {
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
     border: 0;
     font: inherit;
 }
@@ -214,7 +241,7 @@ html[data-theme="dark"] .ical-popup .ical-copy {
     color: #fff;
 }
 
-html[data-theme="dark"] .socialbar button:hover {
+html[data-theme="dark"] .socialbar a:hover {
     background: #365266;
 }
 
@@ -572,4 +599,20 @@ html[data-theme="dark"] #team_buttons_content button[aria-pressed="true"] {
     .theme-toggle {
         margin-right: 8px;
     }
+}
+
+/* Sociale links in de footer. */
+.grid_footer .socials a {
+    display: inline-block;
+    min-width: 32px;
+    padding: 6px;
+    border-radius: 6px;
+    color: inherit;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.grid_footer .socials a:hover,
+.grid_footer .socials a:focus-visible {
+    background: rgba(255, 255, 255, .15);
 }

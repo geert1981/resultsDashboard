@@ -228,12 +228,12 @@
                         <div class="socials">
                             Follow us:
                             <!-- https://fontawesome.com -->
-                            <button class="youtube" onclick="youtube()" aria-label="Open Youtube"><i class="fa-brands fa-youtube"></i></button> <!-- https://www.youtube.com/@basketbalvlaanderen -->
-                            <button class="instagram" onclick="instagram()" aria-label="Open Instagram"><i class="fa-brands fa-instagram"></i></button> <!-- https://www.instagram.com/basketbalvlaanderen/ -->
-                            <button class="linkedin" onclick="linkedin()" aria-label="Open Linkedin"><i class="fa-brands fa-linkedin"></i></button> <!-- https://be.linkedin.com/company/basketbal-vlaanderen -->
-                            <button class="facebook" onclick="facebook()" aria-label="Open Facebook"><i class="fa-brands fa-facebook"></i></button> <!-- https://www.facebook.com/basketbalvlaanderenvzw/ -->
-                            <button class="x_twitter" onclick="x_twitter()" aria-label="Open X"><i class="fa-brands fa-x-twitter"></i></button> <!-- https://twitter.com/BasketbalVlaand/status/439483647046205440 -->
-                            <button class="tiktok" onclick="tiktok()" aria-label="Open Tiktok"><i class="fa-brands fa-tiktok"></i></button>
+                            <a class="youtube" href="https://www.youtube.com/@basketbalvlaanderen" target="_blank" rel="noopener" aria-label="Open Youtube"><i class="fa-brands fa-youtube"></i></a>
+                            <a class="instagram" href="https://www.instagram.com/basketbalvlaanderen/" target="_blank" rel="noopener" aria-label="Open Instagram"><i class="fa-brands fa-instagram"></i></a>
+                            <a class="linkedin" href="https://be.linkedin.com/company/basketbal-vlaanderen" target="_blank" rel="noopener" aria-label="Open Linkedin"><i class="fa-brands fa-linkedin"></i></a>
+                            <a class="facebook" href="https://www.facebook.com/basketbalvlaanderenvzw/" target="_blank" rel="noopener" aria-label="Open Facebook"><i class="fa-brands fa-facebook"></i></a>
+                            <a class="x_twitter" href="https://twitter.com/BasketbalVlaand/status/439483647046205440" target="_blank" rel="noopener" aria-label="Open X"><i class="fa-brands fa-x-twitter"></i></a>
+                            <a class="tiktok" href="https://www.tiktok.com/tag/basketbalvlaanderen" target="_blank" rel="noopener" aria-label="Open Tiktok"><i class="fa-brands fa-tiktok"></i></a>
                             <!-- VLAAMSE BASKETBAL COACHES https://www.facebook.com/groups/vlaamsebasketbalcoaches/ -->
                         </div>
                         <div class="copyright"> <p id="Current_year_text"></p></div>
@@ -242,17 +242,26 @@
                 <aside class="socialbar" aria-label="Sociale links">
                     <ul class="socialbar_links">
                         <!-- https://icons8.com/ -->
-                        <li><button class="youtube" onclick="youtube()" aria-label="Open Youtube"><img src="pics/youtube.png" alt=""></button></li>
-                        <li><button class="instagram" onclick="instagram()" aria-label="Open Instagram"><img src="pics/instagram.png" alt=""></button></li>
-                        <li><button class="linkedin" onclick="linkedin()" aria-label="Open Linkedin"><img src="pics/linkedin.png" alt=""></button></li>
-                        <li><button class="facebook" onclick="facebook()" aria-label="Open Facebook"><img src="pics/facebook.png" alt=""></button></li>
-                        <li><button class="x_twitter" onclick="x_twitter()" aria-label="Open X"><img src="pics/x_twitter.png" alt=""></button></li>
-                        <li><button class="tiktok" onclick="tiktok()" aria-label="Open Tiktok"><img src="pics/tiktok.png" alt=""></button></li>
-                        <li><button class="stats" onclick="stats()" aria-label="Open basketbalstatistieken"><img src="pics/basketball_stats.png" alt=""></button></li>
+                        <li><a class="youtube" href="https://www.youtube.com/@basketbalvlaanderen" target="_blank" rel="noopener" aria-label="Open Youtube"><img src="pics/youtube.png" alt=""></a></li>
+                        <li><a class="instagram" href="https://www.instagram.com/basketbalvlaanderen/" target="_blank" rel="noopener" aria-label="Open Instagram"><img src="pics/instagram.png" alt=""></a></li>
+                        <li><a class="linkedin" href="https://be.linkedin.com/company/basketbal-vlaanderen" target="_blank" rel="noopener" aria-label="Open Linkedin"><img src="pics/linkedin.png" alt=""></a></li>
+                        <li><a class="facebook" href="https://www.facebook.com/basketbalvlaanderenvzw/" target="_blank" rel="noopener" aria-label="Open Facebook"><img src="pics/facebook.png" alt=""></a></li>
+                        <li><a class="x_twitter" href="https://twitter.com/BasketbalVlaand/status/439483647046205440" target="_blank" rel="noopener" aria-label="Open X"><img src="pics/x_twitter.png" alt=""></a></li>
+                        <li><a class="tiktok" href="https://www.tiktok.com/tag/basketbalvlaanderen" target="_blank" rel="noopener" aria-label="Open Tiktok"><img src="pics/tiktok.png" alt=""></a></li>
+                        <li><a class="stats" href="https://app.basketballstatsvlaanderen.be" target="_blank" rel="noopener" aria-label="Open basketbalstatistieken"><img src="pics/basketball_stats.png" alt=""></a></li>
                     </ul>
                 </aside>
             </div>
-        </main> 
+        </main>
+        <dialog id="ical_dialog" class="ical-popup" aria-labelledby="ical_title">
+            <h3 id="ical_title">iCal</h3>
+            <p>Kopieer het onderstaande iCal-adres en voeg het toe aan je agenda:</p>
+            <input id="ical_url" type="text" readonly aria-label="iCal-adres">
+            <div class="ical-buttons">
+                <button type="button" class="ical-copy" id="ical_copy">Kopiëren</button>
+                <button type="button" class="ical-close" id="ical_close">Sluiten</button>
+            </div>
+        </dialog> 
         <script src="scripts/results.js"></script>
         
 

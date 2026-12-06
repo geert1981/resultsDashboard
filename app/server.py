@@ -16,7 +16,7 @@ from time import monotonic
 from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import urlopen
 
-from app import kalender, namen
+from app import kalender, links, namen
 
 
 WEB = Path(__file__).resolve().parents[1] / "web"
@@ -103,7 +103,8 @@ def fetch_view(route, identifier):
     items = [view_record(kind, row) for row in rows]
     if kind == "wedstrijden":
         items = kalender.sorteer(kalender.verrijk(item) for item in items)
-    return {kind: items, "opgehaaldOp": datetime.now(timezone.utc).isoformat()}
+    payload = {kind: items, "opgehaaldOp": datetime.now(timezone.utc).isoformat()}
+    return links.voeg_toe(endpoint, identifier, payload)
 
 
 # Versheidsduur in seconden. Een verlopen antwoord blijft bruikbaar bij bronuitval.
@@ -200,6 +201,12 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
 
+    def end_headers(self):
+        # Webbestanden altijd hervalideren, zodat HTML en JavaScript na een update bij elkaar passen.
+        if not self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def send_json(self, status, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -216,7 +223,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if not path.startswith("/api/"):
             return super().do_GET()
         if path == "/api/config":
-            return self.send_json(HTTPStatus.OK, {"googleMapsApiKey": os.environ.get("GOOGLE_MAPS_API_KEY", "")})
+            return self.send_json(HTTPStatus.OK, {"googleMapsApiKey": os.environ.get("GOOGLE_MAPS_API_KEY", ""),
+                                                  **links.clubweergave()})
         match = re.fullmatch(r"/api/(clubs|teams|reeksen)/([^/]+)(?:/([a-z]+))?", path)
         key = (match[1], match[3] or "") if match else None
         route = ROUTES.get(key) if key else None
