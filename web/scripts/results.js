@@ -9,6 +9,8 @@ const CONFIG = {
         "klassement", "kalender_team", "kalender_reeks", "kalender_club", "leden", "bestuur", "sporthal"
     ]
 };
+// Weergaven die per ploeg verschillen.
+const PLOEGWEERGAVEN = ["klassement", "kalender_team", "kalender_reeks"];
 const DOM_ELEMENTS = {
     get bannerContainer() { return document.querySelector(".container_banner .lint_banner"); },
     get scrollLeftBanner() { return document.querySelector('.scroll_left_banner'); },
@@ -375,7 +377,9 @@ function renderTeams(teams){
 
         const teamButton = createTeamButton(team.naamPloeg || teamNaamKort, () => {
             setActiveTeamButton(teamId);
-            show_div('kalender_team');
+            // Ploegweergaven blijven open bij een ploegwissel; vanuit een clubweergave naar de ploegkalender.
+            const huidig = document.querySelector('.grid_menu_buttons button[aria-pressed="true"]')?.dataset.view;
+            show_div(PLOEGWEERGAVEN.includes(huidig) ? huidig : 'kalender_team');
             return getTeamWedstrijden(teamId, teamNaam, teamPoules, teamNaamKort);
         });
         
