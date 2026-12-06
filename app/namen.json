@@ -256,6 +256,7 @@
         ["Hove Rabbits", "Hove", "HOV"],
         ["Hubo Limburg United", "Limburg United", "HLU"],
         ["Insurea Kontich Wolves", "Kontich", "KON"],
+        ["Imprenta Kontich Wolves", "Kontich", "KON"],
         ["Jets Basket Zaventem", "Zaventem", "ZAV"],
         ["Jeugdbasket Scaldis Zwevegem", "Zwevegem", "ZWE"],
         ["Jong Edegem BBC", "Edegem", "EDE"],
@@ -303,7 +304,6 @@
         ["Nieuwerkerken", "Nieuwerkerken", "NIE"],
         ["Ninane Promotion", "Ninane", "NIN"],
         ["Notre Dame Blue Tigers Leuven", "Notre Dame Leuven", "NDL"],
-        ["Okapi Aalst", "Okapi", "OKA"],
         ["Olicsa Antwerpen", "Olicsa", "OLI"],
         ["Olympos Marke", "Marke", "MAR"],
         ["Onderons Grembergen", "Grembergen", "GRE"],
@@ -339,6 +339,7 @@
         ["Silaba Zelzate", "Zelzate", "ZEL"],
         ["Soba Antwerpen", "Soba", "SOB"],
         ["Sobabee Bazel@Den Draver", "Bazel", "BAZ"],
+        ["Bazel Sobabee@Den Dulpop", "Bazel", "BAZ"],
         ["Spartacus SCK Antwerpen", "Spartacus Antwerpen", "SAN"],
         ["Spirou Basket", "Spirou", "SPI"],
         ["Spirou Ladies Charleroi", "Spirou", "SPI"],
@@ -386,6 +387,7 @@
         ["B.C. L’9 Flénu", "Flénu", null],
         ["Basket Peer", "Peer", "PEE"],
         ["Stella Artois 0.0 Blue Tigers Leuven", "Leuven Tigers", "LEU"],
-        ["The Valley Basketball Maaseik", "Maaseik", "MAA"]
+        ["The Valley Basketball Maaseik", "Maaseik", "MAA"],
+        ["GrindFactory Prep Antwerp", "Prep Antwerp", "ANT"]
     ]
 }
