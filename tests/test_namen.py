@@ -48,6 +48,14 @@ class NamenTests(unittest.TestCase):
             self.assertEqual(namen.ploeg("Fictief Basket HSE A"), "Fictief HSE A")
             self.assertEqual(namen.ploeg("Fictief Basket HSE A", banner=True), "FIC HSE A")
 
+    def test_ploegaanduiding_zonder_clubnaam(self):
+        tabel = {"club": [("Fictief Basket", "Fictief")]}
+        with patch.dict(namen.TABELLEN, tabel):
+            for naam, verwacht in (("Fictief Basket HSE A", "HSE A"), ("Fictief Basket J21 B", "J21 B"),
+                                   ("Andere Club Dessel-Retie G08 C", "G08 C"), ("Fictief Basket ROL A", "ROL A"),
+                                   ("Fictief Basket", "Fictief"), ("", "")):
+                self.assertEqual(namen.ploegaanduiding(naam), verwacht, naam)
+
     def test_api_records_krijgen_korte_namen(self):
         tabellen = {"club": [("Fictief Basket", "Fictief")], "banner": [("Fictief Basket", "FIC")],
                     "reeks": [("Tweede Provinciale", "2e Prov")]}
@@ -65,6 +73,7 @@ class NamenTests(unittest.TestCase):
                 {"guid": "T1", "naam": "Fictief Basket A", "poules": [{"guid": "P1", "naam": "Tweede Provinciale A"}]}]})
             team = club["teams"][0]
             self.assertEqual((team["naamKort"], team["poules"][0]["naamKort"]), ("Fictief A", "2e Prov A"))
+            self.assertEqual(team["naamPloeg"], "Fictief A")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Korte namen voor ploegen en reeksen, volgens de tabellen in namen.json."""
 
 import json
+import re
 from pathlib import Path
 
 
@@ -41,3 +42,13 @@ def reeks(naam, banner=False):
     if kort and "Finale" in kort:
         kort = kort.replace(" Provinciaal", "", 1).replace(" provinciaal", "", 1)
     return kort
+
+
+_PLOEGAANDUIDING = re.compile(r"(?:^|\s)([A-Z]{1,4}\d{0,2}\s+[A-Z0-9]{1,2})$")
+
+
+def ploegaanduiding(naam):
+    """Alleen de ploeg binnen de club, zoals 'HSE A' of 'J21 B'; anders de korte naam."""
+    kort = ploeg(naam)
+    gevonden = _PLOEGAANDUIDING.search(kort or "")
+    return gevonden[1] if gevonden else kort

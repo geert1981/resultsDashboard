@@ -53,6 +53,7 @@ def club_details(record):
     for team in records(record.get("teams") or []):
         item = fields(team, "guid naam")
         item["naamKort"] = namen.ploeg(item["naam"])
+        item["naamPloeg"] = namen.ploegaanduiding(item["naam"])
         item["poules"] = [fields(p, "guid naam") for p in records(team.get("poules") or [])]
         for poule in item["poules"]:
             poule["naamKort"] = namen.reeks(poule["naam"])

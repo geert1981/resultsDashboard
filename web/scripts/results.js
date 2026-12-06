@@ -373,7 +373,7 @@ function renderTeams(teams){
         const teamPoules = team.poules;
         const teamNaamKort = team.naamKort || teamNaam;
 
-        const teamButton = createTeamButton(teamNaamKort, () => {
+        const teamButton = createTeamButton(team.naamPloeg || teamNaamKort, () => {
             setActiveTeamButton(teamId);
             show_div('kalender_team');
             return getTeamWedstrijden(teamId, teamNaam, teamPoules, teamNaamKort);
