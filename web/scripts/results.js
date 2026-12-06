@@ -250,16 +250,11 @@ async function getReeksKlassement(pouleId) {
         return;
     }
     try {
-        const ids = new Set(ranking.klassement.flatMap(group => group.teams.map(team => team.guid)).filter(Boolean));
-        const responses = await Promise.allSettled([...ids].map(id => makeApiCall(apiPath('teams', id, 'wedstrijden'))));
+        const result = await makeApiCall(apiPath('reeksen', pouleId, 'wedstrijden'));
         if (!isCurrent()) return;
-        const calendars = responses.filter(r => r.status === 'fulfilled').map(r => r.value);
-        const missing = responses.length - calendars.length;
-        if (missing && !calendars.length) throw new Error('Geen ploegkalenders beschikbaar.');
-        const notice = staleNotice(ranking, ...calendars);
-        setNotice('kalender_reeks', [missing ? 'De reekskalender is onvolledig.' : '', notice].filter(Boolean).join(' '));
-        const games = calendars.flatMap(calendar => calendar.wedstrijden).filter(game => game.pouleGUID === pouleId);
-        state.reeksWedstrijden = filter_uniek_op_eigenschap(games, 'guid').sort(compare_dates_times);
+        setNotice('kalender_reeks', [result.onvolledig ? 'De reekskalender is onvolledig.' : '', staleNotice(result)]
+            .filter(Boolean).join(' '));
+        state.reeksWedstrijden = result.wedstrijden;
         update_kalender_reeks_id();
     } catch {
         if (isCurrent()) tableMessage('kalender_reeks', 'De reekskalender kon niet worden geladen.');
@@ -280,7 +275,7 @@ async function getAndStoreTeamWedstrijden(teamId) {
         const result = await response.json();
         const { wedstrijden, opgehaaldOp } = result;
         if (!isCurrent()) return;
-        renderWedstrijden(wedstrijden.sort(compare_dates_times), 'kalender_team');
+        renderWedstrijden(wedstrijden, 'kalender_team');
         const time = new Date(opgehaaldOp).toLocaleTimeString('nl-BE', {timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit'});
         status.textContent = staleNotice(result) || `Opgehaald om ${time}.`;
     } catch {
@@ -292,7 +287,7 @@ async function getAndStoreClubWedstrijden(bvbl) {
     try {
         const result = await makeApiCall(apiPath('clubs', bvbl, 'wedstrijden'));
         if (window.clubData !== state) return;
-        state.clubWedstrijden = result.wedstrijden.sort(compare_dates_times);
+        state.clubWedstrijden = result.wedstrijden;
         setNotice('banner', staleNotice(result));
         setNotice('kalender_club', staleNotice(result));
         update_kalender_club();
@@ -955,15 +950,19 @@ function stats_reeks() {
 }
 
 // =======================================================================================================================================
-// WEEK FILTERS & SORTING
+// WEEKFILTER
 // =======================================================================================================================================
 
-// Een UTC-middernacht vertegenwoordigt hier een kalenderdag, onafhankelijk van de browsertijdzone.
+// De backend geeft elke wedstrijd de maandag van haar week ('week', jjjj-mm-dd).
+// Hier wordt alleen de getoonde week bepaald, op Belgische kalenderdatum.
 const belgianDate = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit'
 });
 let current_week_start_date;
-let weekDates = new Set();
+
+function isoDay(date) {
+    return date.toISOString().slice(0, 10);
+}
 
 function get_current_week(now = new Date()) {
     const monday = new Date(belgianDate.format(now) + 'T00:00:00Z');
@@ -973,15 +972,10 @@ function get_current_week(now = new Date()) {
 
 function show_week(monday) {
     current_week_start_date = monday;
-    const day = new Date(monday);
-    const dates = [];
-    for (let i = 0; i < CONFIG.weekDays; i++) {
-        const [year, month, date] = day.toISOString().slice(0, 10).split('-');
-        dates.push(`${date}-${month}-${year}`);
-        day.setUTCDate(day.getUTCDate() + 1);
-    }
-    weekDates = new Set(dates);
-    const range = `${dates[0]} - ${dates[dates.length - 1]}`;
+    const sunday = new Date(monday);
+    sunday.setUTCDate(sunday.getUTCDate() + CONFIG.weekDays - 1);
+    const label = date => isoDay(date).split('-').reverse().join('-');
+    const range = `${label(monday)} - ${label(sunday)}`;
     for (const id of ['date_range_kalender_club', 'date_range_kalender_reeks']) {
         document.getElementById(id).textContent = range;
     }
@@ -1000,53 +994,9 @@ function show_current_week() { get_current_week(); }
 function show_next_week() { navigateWeek(1); }
 
 function filter_games_for_current_week(games) {
-    return (games || []).filter(game => weekDates.has(game.datumString));
-}
-
-// =======================================================================================================================================
-// SORTING FUNCTIONS
-// =======================================================================================================================================
-function compare_dates_times(a, b) {
-    if (!a.datumString || !b.datumString) return 0;
-    if (!a.datumString || !b.datumString) return 0;
-    const date_a = new Date(a.datumString.split('-').reverse().join('-'));
-    const date_b = new Date(b.datumString.split('-').reverse().join('-'));
-    
-    // VERGELIJK DATUMS
-    if (date_a < date_b) {
-        return -1;
-    } else if (date_a > date_b) {
-        return 1;
-    } else {
-        // DATUMS GELIJK, VERGELIJK OP TIJD
-        const time_a = a.beginTijd ? parseTime(a.beginTijd) : null;
-        const time_b = b.beginTijd ? parseTime(b.beginTijd) : null;
-        
-        if (time_a && time_b) {
-            return time_a - time_b;
-        } else if (time_a === null && time_b !== null) {
-            return -1;
-        } else if (time_a !== null && time_b === null) {
-            return 1;
-        } else {
-            return 0;
-        }
-    }
-}
-function parseTime(timeString) {
-    const [hours, minutes] = timeString.split('.').map(Number);
-    return new Date(1970, 0, 1, hours, minutes);
-}
-function filter_uniek_op_eigenschap(array, eigenschap) {
-    const gezien = new Set();
-    return array.filter((item) => {
-        const value = item[eigenschap];
-        if (!gezien.has(value)) {
-            gezien.add(value);
-            return true;
-        }
-        return false;
-    });
+    if (!current_week_start_date) return [];
+    const week = isoDay(current_week_start_date);
+    return (games || []).filter(game => game.week === week);
 }
 
 // =======================================================================================================================================
@@ -1074,10 +1024,9 @@ function filter_table_leden() {
 function update_kalender_club() {
     // Filter club wedstrijden voor huidige week
     if (window.clubData.clubWedstrijden) {
-        const filtered_games = filter_games_for_current_week(window.clubData.clubWedstrijden);
-        const sorted_games = filtered_games.sort(compare_dates_times);
-        renderWedstrijden(sorted_games, 'kalender_club');
-        renderBanner(sorted_games);
+        const games = filter_games_for_current_week(window.clubData.clubWedstrijden);
+        renderWedstrijden(games, 'kalender_club');
+        renderBanner(games);
     }
 }
 function update_kalender_reeks_id() {

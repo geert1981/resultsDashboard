@@ -76,7 +76,7 @@ for (const oldSuccess of [true, false]) {
         const oldTeam = take('/api/teams/A/wedstrijden');
         take('/api/reeksen/P/klassement').answer({klassement: [{naam: 'Oud', teams: [{guid: 'X'}]}]});
         await tick();
-        const oldLeague = take('/api/teams/X/wedstrijden');
+        const oldLeague = take('/api/reeksen/P/wedstrijden');
         const middle = select('B');
         const midTeam = take('/api/teams/B/wedstrijden');
         const midPool = take('/api/reeksen/P/klassement');
@@ -84,7 +84,7 @@ for (const oldSuccess of [true, false]) {
         take('/api/teams/A/wedstrijden').answer(calendar('nieuw'));
         take('/api/reeksen/P/klassement').answer({klassement: [{naam: 'Actueel', teams: [{guid: 'X'}]}]});
         await tick();
-        take('/api/teams/X/wedstrijden').answer(calendar('nieuwe reeks'));
+        take('/api/reeksen/P/wedstrijden').answer(calendar('nieuwe reeks'));
         await latest;
         midPool.answer({klassement: []});
         midTeam.answer(calendar('B'));
@@ -113,13 +113,12 @@ test('bij bronuitval behoudt de ploegkalender de gegevens en het oorspronkelijke
     assert.match(views.klassement, /niet worden geladen/);
 });
 
-test('reekskalender toont beschikbare ploeggegevens wanneer een andere ploeg geen cache heeft', async () => {
+test('reekskalender meldt een onvolledige en verouderde samenstelling van de backend', async () => {
     const {app, views, take, element} = dashboard();
     const request = app.getReeksKlassement('P');
     take('/api/reeksen/P/klassement').answer({klassement: [{naam: 'Poule', teams: [{guid: 'A'}, {guid: 'B'}]}]});
     await tick();
-    take('/api/teams/A/wedstrijden').answer({...calendar('beschikbaar'), verouderd: true});
-    take('/api/teams/B/wedstrijden').answer({}, false);
+    take('/api/reeksen/P/wedstrijden').answer({...calendar('beschikbaar'), verouderd: true, onvolledig: true});
     await request;
     assert.equal(views.kalender_reeks, 'beschikbaar');
     assert.equal(views.klassement, 'Poule');

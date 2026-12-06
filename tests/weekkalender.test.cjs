@@ -34,7 +34,13 @@ const weeks = [
 for (const [instant, monday, sunday, before, after] of weeks) {
     test('Belgische wedstrijdweek op ' + instant, () => {
         const app = dashboard();
-        const games = [before, monday, sunday, after].map(datumString => ({datumString}));
+        // Zoals de backend: 'week' is de maandag van de wedstrijddatum.
+        const week = datumString => {
+            const day = new Date(datumString.split('-').reverse().join('-') + 'T00:00:00Z');
+            day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+            return day.toISOString().slice(0, 10);
+        };
+        const games = [before, monday, sunday, after].map(datumString => ({datumString, week: week(datumString)}));
         app.get_current_week(new Date(instant));
         const visible = () => Array.from(app.filter_games_for_current_week(games), g => g.datumString);
         assert.deepEqual(visible(), [monday, sunday]);

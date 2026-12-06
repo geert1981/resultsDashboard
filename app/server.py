@@ -1,7 +1,7 @@
 """Lokale webserver voor Results Dashboard. Start met python -m app.server."""
 
 from collections import OrderedDict
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 import argparse
 import json
 import os
@@ -16,7 +16,7 @@ from time import monotonic
 from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import urlopen
 
-from app import namen
+from app import kalender, namen
 
 
 WEB = Path(__file__).resolve().parents[1] / "web"
@@ -100,8 +100,10 @@ def fetch_view(route, identifier):
         rows = records(json.load(response))
     if kind == "clubs" and (not rows or not all(row.get("naam") for row in rows)):
         raise ValueError("Ongeldige clubgegevens")
-    return {kind: [view_record(kind, row) for row in rows],
-            "opgehaaldOp": datetime.now(timezone.utc).isoformat()}
+    items = [view_record(kind, row) for row in rows]
+    if kind == "wedstrijden":
+        items = kalender.sorteer(kalender.verrijk(item) for item in items)
+    return {kind: items, "opgehaaldOp": datetime.now(timezone.utc).isoformat()}
 
 
 # Versheidsduur in seconden. Een verlopen antwoord blijft bruikbaar bij bronuitval.
@@ -163,6 +165,35 @@ class ViewCache:
 
 
 view_cache = ViewCache(fetch_view)
+team_pool = ThreadPoolExecutor(max_workers=8)
+
+
+def oudste_ophaling(bronnen):
+    """Bij verouderde bronnen telt de oudste daarvan, anders de oudste bron."""
+    verouderd = [bron for bron in bronnen if bron.get("verouderd")]
+    return {"opgehaaldOp": min(bron["opgehaaldOp"] for bron in verouderd or bronnen),
+            "verouderd": bool(verouderd)}
+
+
+def reeks_wedstrijden(poule_id, cache=view_cache, pool=team_pool):
+    """Alle wedstrijden van een poule, samengesteld uit de kalenders van haar ploegen."""
+    klassement = cache.get(ROUTES["reeksen", "klassement"], poule_id)
+    team_ids = list(dict.fromkeys(team["guid"] for groep in klassement["klassement"]
+                                  for team in groep["teams"] if team.get("guid")))
+
+    def ploeg(team_id):
+        try:
+            return cache.get(ROUTES["teams", "wedstrijden"], team_id)
+        except VBL_ERRORS:
+            return None
+
+    kalenders = [k for k in pool.map(ploeg, team_ids) if k is not None]
+    if team_ids and not kalenders:
+        raise ValueError("Geen ploegkalenders beschikbaar")
+    wedstrijden = [w for k in kalenders for w in k["wedstrijden"] if w.get("pouleGUID") == poule_id]
+    return {"wedstrijden": kalender.sorteer(kalender.uniek(wedstrijden)),
+            "onvolledig": len(kalenders) < len(team_ids),
+            **oudste_ophaling([klassement, *kalenders])}
 
 
 class DashboardHandler(SimpleHTTPRequestHandler):
@@ -187,14 +218,15 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if path == "/api/config":
             return self.send_json(HTTPStatus.OK, {"googleMapsApiKey": os.environ.get("GOOGLE_MAPS_API_KEY", "")})
         match = re.fullmatch(r"/api/(clubs|teams|reeksen)/([^/]+)(?:/([a-z]+))?", path)
-        route = ROUTES.get((match[1], match[3] or "")) if match else None
-        if not route:
+        key = (match[1], match[3] or "") if match else None
+        route = ROUTES.get(key) if key else None
+        if not route and key != ("reeksen", "wedstrijden"):
             return self.send_json(HTTPStatus.NOT_FOUND, {"fout": "Onbekende API-route."})
         identifier = unquote(match[2])
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,79}", identifier):
             return self.send_json(HTTPStatus.BAD_REQUEST, {"fout": "Ongeldige identificator."})
         try:
-            data = view_cache.get(route, identifier)
+            data = view_cache.get(route, identifier) if route else reeks_wedstrijden(identifier)
         except VBL_ERRORS:
             return self.send_json(HTTPStatus.BAD_GATEWAY, {"fout": "VBL-gegevens tijdelijk onbeschikbaar."})
         self.send_json(HTTPStatus.OK, data)
