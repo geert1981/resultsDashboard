@@ -465,7 +465,7 @@ table th, table td {
 table th {
     background: #e8eef3;
     color: var(--theme-text);
-    text-align: left;
+    text-align: center; /* zoals de cellen */
 }
 
 table tr:nth-child(even) {
