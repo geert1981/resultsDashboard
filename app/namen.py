@@ -1,0 +1,43 @@
+"""Korte namen voor ploegen en reeksen, volgens de tabellen in namen.json."""
+
+import json
+from pathlib import Path
+
+
+def _laad(pad=Path(__file__).with_name("namen.json")):
+    tabellen = json.loads(pad.read_text(encoding="utf-8"))
+    # Losse teksten zijn groepskoppen; alleen [zoek, vervang]-paren tellen.
+    return {naam: [tuple(regel) for regel in regels if isinstance(regel, list)]
+            for naam, regels in tabellen.items() if not naam.startswith("_")}
+
+
+TABELLEN = _laad()
+
+
+def vervang(tekst, tabel):
+    """Vervangt alle voorkomens van de eerste zoektekst die in de tekst staat."""
+    if not tekst:
+        return tekst
+    for zoek, vervanging in TABELLEN[tabel]:
+        if zoek in tekst:
+            return tekst.replace(zoek, vervanging)
+    return tekst
+
+
+def _oefen(naam, banner):
+    if naam and ("OEFEN" in naam or "Oefenwedstrijd" in naam):
+        return "OEFEN" if banner else "Oefenwedstrijd"
+    return naam
+
+
+def ploeg(naam, banner=False):
+    """Korte ploegnaam voor kalenders, klassement en knoppen, of voor de scorebanner."""
+    return vervang(_oefen(naam, banner), "banner" if banner else "club")
+
+
+def reeks(naam, banner=False):
+    """Korte reeks- of poulenaam. Bij finales valt 'Provinciaal' weg."""
+    kort = vervang(_oefen(naam, banner), "reeks")
+    if kort and "Finale" in kort:
+        kort = kort.replace(" Provinciaal", "", 1).replace(" provinciaal", "", 1)
+    return kort

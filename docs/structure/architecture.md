@@ -23,7 +23,11 @@ De hoofdpagina is een vast HTML-bronbestand in `web/`. Python serveert dit besta
 |---|---|
 | HTML en CSS | HTML bepaalt de structuur van de clubkeuze, scorebanner, kalender en het klassement. CSS bepaalt de opmaak en de indeling op laptop en gsm. |
 | JavaScript | Houdt de actieve selectie bij, vraagt gegevens op via `/api/` en vult de bijbehorende paginaonderdelen. Toont per onderdeel ook de laadstatus, ophaaltijd of foutmelding wanneer die relevant is. |
-| Python | Serveert de vaste webbestanden en verzorgt de gegevens-API. Haalt VBL-gegevens op, controleert de antwoorden, beheert de tijdelijke cache en levert gegevens met hun ophaaltijd aan JavaScript. |
+| Python | Serveert de vaste webbestanden en verzorgt de gegevens-API. Haalt VBL-gegevens op, controleert de antwoorden, voegt korte weergavenamen toe, beheert de tijdelijke cache en levert gegevens met hun ophaaltijd aan JavaScript. |
+
+## Korte namen
+
+De backend vertaalt volledige VBL-namen naar korte weergavenamen met de tabellen in `app/namen.json`; `app/namen.py` past ze toe. Per tabel wint de eerste zoektekst die in de naam voorkomt en die tekst wordt overal in de naam vervangen, dus de volgorde telt. Wedstrijden krijgen `tTNaamKort`, `tUNaamKort` en `pouleNaamKort` voor kalenders en `tTNaamBanner`, `tUNaamBanner` en `pouleNaamBanner` voor de scorebanner. Ploegen, poules en klassementgroepen krijgen `naamKort`. De volledige namen blijven in het antwoord staan. JavaScript toont de korte naam en valt terug op de volledige naam. De ploegkalender en de iCal-dialoog tonen bewust de volledige ploegnaam.
 
 ## Licht en donker thema
 
@@ -71,7 +75,7 @@ De ontwikkelmap is `C:\dev\resultsDashboard`. Op Ubuntu is `~/resultsDashboard/`
 | Pad in het project | Verantwoordelijkheid |
 |---|---|
 | `web/` | Bestaande browserinterface, stijlen, logo’s en afbeeldingen. Alleen deze map wordt als statische inhoud aangeboden. |
-| `app/` | Python-service met de lokale API, VBL-client en cache. |
+| `app/` | Python-service met de lokale API, VBL-client, cache en naamtabellen (`namen.json`). |
 | `.venv/` | Python-omgeving voor deze toepassing, lokaal aangemaakt per platform. |
 | `docs/structure/architecture.md` | De ontwerpkeuzes en de grenzen tussen de onderdelen. |
 

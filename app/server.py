@@ -16,6 +16,8 @@ from time import monotonic
 from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import urlopen
 
+from app import namen
+
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 VBL_BASE = "https://vblcb.wisseq.eu/VBLCB_WebService/data"
@@ -50,7 +52,10 @@ def club_details(record):
     club["teams"] = []
     for team in records(record.get("teams") or []):
         item = fields(team, "guid naam")
+        item["naamKort"] = namen.ploeg(item["naam"])
         item["poules"] = [fields(p, "guid naam") for p in records(team.get("poules") or [])]
+        for poule in item["poules"]:
+            poule["naamKort"] = namen.reeks(poule["naam"])
         club["teams"].append(item)
     club["bestuur"] = [fields(b, "kenmerk naam telefoon mobiel tel gsm email")
                        for b in records(record.get("bestuur") or [])]
@@ -68,8 +73,11 @@ def view_record(kind, row):
         return fields(row, "lidNr naam vnaam cat gebdat")
     if kind == "klassement":
         result = fields(row, "guid naam")
+        result["naamKort"] = namen.reeks(result["naam"])
         result["teams"] = [fields(team, "guid naam rangNr wedAant wedWinst wedVerloren wedNOKD wedPunt ptVoor ptTegen")
                            for team in records(row.get("teams") or [])]
+        for team in result["teams"]:
+            team["naamKort"] = namen.ploeg(team["naam"])
         return result
     if not {"tTNaam", "tUNaam"} <= row.keys():
         raise ValueError("Ongeldige wedstrijd")
@@ -77,6 +85,11 @@ def view_record(kind, row):
     for field in ("datumString", "beginTijd", "tTNaam", "tUNaam", "uitslag", "accNaam", "pouleNaam"):
         if match[field] is not None and not isinstance(match[field], str):
             raise ValueError("Ongeldig wedstrijdveld")
+    for field in ("tTNaam", "tUNaam"):
+        match[field + "Kort"] = namen.ploeg(match[field])
+        match[field + "Banner"] = namen.ploeg(match[field], banner=True)
+    match["pouleNaamKort"] = namen.reeks(match["pouleNaam"])
+    match["pouleNaamBanner"] = namen.reeks(match["pouleNaam"], banner=True)
     return match
 
 
