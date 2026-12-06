@@ -29,8 +29,9 @@ def ploeg(club_id, team_id):
     return f"{club(club_id)}/{_deel(team_id)}"
 
 
-def wedstrijd(club_id, thuisploeg_id, wedstrijd_id):
-    return f"{ploeg(club_id, thuisploeg_id)}/{_deel(wedstrijd_id)}"
+def wedstrijd(wedstrijd_id):
+    """Wedstrijdpagina; hangt niet af van de gekozen club of ploeg."""
+    return f"{STATS}/games/{_deel(wedstrijd_id)}"
 
 
 def reeks(poule_id):
@@ -52,7 +53,8 @@ def voeg_toe(endpoint, identifier, payload):
                 team["icalUrl"] = ical(team["guid"])
                 for poule in team["poules"]:
                     poule["statsUrl"] = reeks(poule["guid"])
-    elif endpoint == "OrgMatchesByGuid":
+    elif "wedstrijden" in payload:
         for match in payload["wedstrijden"]:
-            match["statsUrl"] = wedstrijd(identifier, match.get("tTGUID"), match.get("guid"))
+            if match.get("guid"):
+                match["statsUrl"] = wedstrijd(match["guid"])
     return payload

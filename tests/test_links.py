@@ -9,8 +9,8 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(links.club("BVBL9999"), "https://app.basketballstatsvlaanderen.be/clubs/BVBL9999")
         self.assertEqual(links.ploeg("BVBL9999", "BVBL9999HSE  1"),
                          "https://app.basketballstatsvlaanderen.be/clubs/BVBL9999/BVBL9999HSE%20%201")
-        self.assertEqual(links.wedstrijd("BVBL9999", "BVBL8888DSE  2", "W1"),
-                         "https://app.basketballstatsvlaanderen.be/clubs/BVBL9999/BVBL8888DSE%20%202/W1")
+        self.assertEqual(links.wedstrijd("BVBL26279120BLIDSE0808"),
+                         "https://app.basketballstatsvlaanderen.be/games/BVBL26279120BLIDSE0808")
         self.assertEqual(links.reeks("P 1"), "https://app.basketballstatsvlaanderen.be/competitions/P%201")
         self.assertEqual(links.ical("BVBL9999HSE  1"),
                          "https://vblcal.wisseq.eu/vblcalsync/calsync.aspx?guid=BVBL9999HSE001")
@@ -25,13 +25,12 @@ class LinkTests(unittest.TestCase):
         self.assertTrue(team["icalUrl"].endswith("guid=T001"))
         self.assertTrue(team["poules"][0]["statsUrl"].endswith("/competitions/P1"))
 
-    def test_wedstrijdlink_gebruikt_gekozen_club_en_thuisploeg(self):
-        payload = {"wedstrijden": [{"guid": "W1", "tTGUID": "BVBL8888 A"}]}
-        links.voeg_toe("OrgMatchesByGuid", "BVBL9999", payload)
-        self.assertTrue(payload["wedstrijden"][0]["statsUrl"].endswith("/clubs/BVBL9999/BVBL8888%20A/W1"))
-        ploeg = {"wedstrijden": [{"guid": "W1"}]}
-        links.voeg_toe("TeamMatchesByGuid", "T", ploeg)
-        self.assertNotIn("statsUrl", ploeg["wedstrijden"][0])
+    def test_elke_wedstrijdlijst_krijgt_wedstrijdlinks(self):
+        for endpoint in ("OrgMatchesByGuid", "TeamMatchesByGuid"):
+            payload = {"wedstrijden": [{"guid": "W1", "tTGUID": "BVBL8888 A"}, {"guid": None}]}
+            links.voeg_toe(endpoint, "BVBL9999", payload)
+            self.assertTrue(payload["wedstrijden"][0]["statsUrl"].endswith("/games/W1"), endpoint)
+            self.assertNotIn("statsUrl", payload["wedstrijden"][1])
 
     def test_clubweergave(self):
         weergave = links.clubweergave()

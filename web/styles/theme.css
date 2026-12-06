@@ -616,3 +616,16 @@ html[data-theme="dark"] #team_buttons_content button[aria-pressed="true"] {
 .grid_footer .socials a:focus-visible {
     background: rgba(255, 255, 255, .15);
 }
+
+/* Uitslag in de kalender opent de wedstrijdpagina. */
+.uitslag-link,
+html[data-theme="dark"] .uitslag-link {
+    color: var(--theme-link);
+    text-decoration: none;
+}
+
+.uitslag-link:hover,
+.uitslag-link:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

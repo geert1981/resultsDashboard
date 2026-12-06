@@ -430,6 +430,17 @@ function renderWedstrijden(wedstrijden, targetDivId){
         const values = [match.datumString, match.beginTijd, match.tTNaamKort ?? match.tTNaam,
             displayedResult(match.uitslag) ?? '—', match.tUNaamKort ?? match.tUNaam, match.accNaam, match.pouleNaamKort ?? match.pouleNaam];
         for (const value of values.slice(0, 5)) row.insertCell().textContent = value ?? '';
+        if (match.statsUrl && displayedResult(match.uitslag)) {
+            const cell = row.cells[3];
+            const link = document.createElement('a');
+            link.href = match.statsUrl;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.className = 'uitslag-link';
+            link.textContent = cell.textContent;
+            link.setAttribute('aria-label', `Uitslag ${cell.textContent}: wedstrijdpagina openen`);
+            cell.replaceChildren(link);
+        }
         const accommodation = row.insertCell();
         accommodation.className = 'match-accommodation';
         const desktopAccommodation = document.createElement('span');
